@@ -1,0 +1,1191 @@
+<title>Cut to 160</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: left rail (progress + tabs) beside a working area. Today is a checklist in the order of the day; Week, Groceries, Progress and Spend sit behind tabs. Below 760px the rail becomes a top bar and the tabs move to a bottom bar. */
+:root {
+  --bg: #F3F5F8;
+  --surface: #FFFFFF;
+  --sunk: #EDF0F5;
+  --ink: #141A26;
+  --muted: #5D6677;
+  --line: #DCE1EA;
+  --accent: #2B54C9;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E3E9FA;
+  --good: #1F8A57;
+  --good-soft: #DDF2E7;
+  --warn: #B4570F;
+  --warn-soft: #FBEBDD;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F131B; --surface: #171D29; --sunk: #121722; --ink: #E8ECF3; --muted: #97A1B4; --line: #2A3242;
+    --accent: #7D9CF5; --accent-ink: #0F131B; --accent-soft: #1F2A47; --good: #4CC98A; --good-soft: #163527; --warn: #F0A15C; --warn-soft: #3A2716;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F131B; --surface: #171D29; --sunk: #121722; --ink: #E8ECF3; --muted: #97A1B4; --line: #2A3242;
+  --accent: #7D9CF5; --accent-ink: #0F131B; --accent-soft: #1F2A47; --good: #4CC98A; --good-soft: #163527; --warn: #F0A15C; --warn-soft: #3A2716;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 14.5px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 40px;
+}
+h1, h2, h3 { font-family: var(--display); font-weight: 700; margin: 0; text-wrap: balance; }
+h1 { font-size: 30px; line-height: 1; text-transform: uppercase; letter-spacing: 0.01em; }
+h2 { font-size: 24px; text-transform: uppercase; letter-spacing: 0.03em; }
+h3 { font-size: 17px; text-transform: uppercase; letter-spacing: 0.04em; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.num { font-family: var(--display); font-variant-numeric: tabular-nums; font-weight: 600; }
+.tab-num { font-variant-numeric: tabular-nums; }
+
+/* App frame */
+.app { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+.rail { position: sticky; top: max(18px, env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: 18px; }
+.mini { display: flex; flex-direction: column; gap: 6px; }
+.mini-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mini .big { font-size: 28px; line-height: 1; }
+.bar { position: relative; height: 8px; background: var(--accent-soft); border-radius: 4px; overflow: hidden; }
+.bar > i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 4px; width: 0; transition: width .4s ease; }
+.bar.good > i { background: var(--good); }
+.bar.warn > i { background: var(--warn); }
+.tabs { display: flex; flex-direction: column; gap: 2px; }
+.tab { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; border: 0; background: none; padding: 9px 12px; border-radius: 8px; font-weight: 500; color: var(--muted); }
+.tab kbd { font: 11px var(--body); color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.tab:hover { background: var(--sunk); color: var(--ink); }
+.tab[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.rail-foot { font-size: 12px; color: var(--muted); }
+main { min-width: 0; }
+.view { display: flex; flex-direction: column; gap: 20px; }
+.view-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .app { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .rail { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .rail .mini { flex: 1; min-width: 180px; }
+  .rail-foot, .tab kbd { display: none; }
+  .tabs { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; flex-direction: row; justify-content: space-around; background: var(--surface); border-top: 1px solid var(--line);
+    padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+  .tab { flex: 1; justify-content: center; padding: 10px 4px; font-size: 13px; }
+}
+
+/* Shared pieces */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+.btn:hover { background: var(--sunk); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.good { background: var(--good-soft); border-color: var(--good); color: var(--good); font-weight: 600; }
+.btn.quiet { border-color: transparent; background: none; color: var(--muted); }
+.btn.quiet:hover { color: var(--ink); background: var(--sunk); }
+.btn:disabled { opacity: .45; cursor: default; }
+.icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 17px; line-height: 1; display: inline-grid; place-items: center; }
+.icon-btn:disabled { opacity: .35; cursor: default; }
+input[type="number"], input[type="text"], input[type="date"], select, textarea {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 0;
+}
+textarea { width: 100%; resize: vertical; font-size: 13px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.chip.accent { background: var(--accent-soft); color: var(--accent); }
+.chip.good { background: var(--good-soft); color: var(--good); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.empty { padding: 22px 14px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
+.banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); }
+.banner.err { background: var(--warn-soft); }
+.toast { position: fixed; z-index: 40; right: max(16px, calc(env(safe-area-inset-right, 0px) + 16px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.toast.show { opacity: 1; transform: none; }
+.toast.err { background: var(--warn); color: #fff; }
+@media (max-width: 760px) { .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+
+/* Today */
+.today-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 1100px) { .today-grid { grid-template-columns: minmax(0, 1fr); } }
+.datebar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.datebar .day { font-family: var(--display); font-size: 26px; font-weight: 700; text-transform: uppercase; min-width: 0; }
+.totals { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.totals .mini-row .num { font-size: 22px; }
+.checklist { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.trow { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; padding: 14px 16px; border-top: 1px solid var(--line); align-items: start; }
+.trow:first-child { border-top: 0; }
+.trow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.trow.done { background: color-mix(in srgb, var(--good-soft) 55%, var(--surface)); }
+.trow.skipped { background: var(--sunk); }
+.tick { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; color: transparent; margin-top: 2px; }
+.trow.done .tick { background: var(--good); border-color: var(--good); color: #fff; }
+.trow.skipped .tick { border-style: dashed; }
+.trow.missed .tick { border-color: var(--warn); color: var(--warn); }
+.tbody { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ttitle { font-weight: 600; font-size: 15px; }
+.tmeta { font-size: 12.5px; color: var(--muted); }
+.tacts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.subform { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.subform select { max-width: 100%; }
+.subform input[type="number"] { width: 92px; }
+details.steps summary { cursor: pointer; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+details.steps ul, details.steps ol { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+.dinner-card .rname { font-family: var(--display); font-size: 24px; font-weight: 700; line-height: 1.1; }
+.timing { display: flex; flex-direction: column; gap: 6px; }
+.timing div { display: grid; grid-template-columns: 58px 1fr; gap: 8px; font-size: 13.5px; }
+.timing b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.side { display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 560px) {
+  .trow { grid-template-columns: 26px minmax(0, 1fr); }
+  .tacts { grid-column: 2; justify-content: flex-start; }
+}
+
+/* Week */
+.week-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: start; }
+@media (max-width: 1180px) { .week-wrap { grid-template-columns: minmax(0, 1fr); } }
+.grid-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.wgrid { display: grid; grid-template-columns: 70px repeat(7, minmax(92px, 1fr)); min-width: 714px; }
+.wgrid > div { border-top: 1px solid var(--line); border-left: 1px solid var(--line); padding: 8px; min-width: 0; }
+.wgrid .rowlab { border-left: 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; }
+.wgrid .colhead { border-top: 0; display: flex; flex-direction: column; gap: 2px; }
+.wgrid .colhead.today { background: var(--accent-soft); }
+.wgrid .corner { border-top: 0; border-left: 0; }
+.colhead .dname { font-family: var(--display); font-weight: 700; font-size: 17px; text-transform: uppercase; }
+.colhead .dsub { font-size: 11px; color: var(--muted); line-height: 1.25; }
+.cell { min-height: 64px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; position: relative; }
+.cell:hover { background: var(--sunk); }
+.cell.sel { box-shadow: 0 0 0 2px var(--accent) inset; background: var(--accent-soft); }
+.cell.drop { box-shadow: 0 0 0 2px var(--good) inset; }
+.cell .cname { font-size: 12.5px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.cell .cmeta { font-size: 11px; color: var(--muted); }
+.cell .cempty { font-size: 12px; color: var(--muted); }
+.cell .clear { position: absolute; top: 2px; right: 2px; border: 0; background: none; color: var(--muted); font-size: 14px; width: 22px; height: 22px; border-radius: 4px; display: none; }
+.cell:hover .clear, .cell.sel .clear { display: block; }
+.cell .lo { font-size: 10px; font-weight: 600; color: var(--good); text-transform: uppercase; letter-spacing: .05em; }
+.colfoot { display: flex; flex-direction: column; gap: 3px; background: var(--sunk); font-size: 11.5px; }
+.shelf { position: sticky; top: max(18px, env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 40px); }
+@media (max-width: 1180px) { .shelf { position: static; max-height: none; } }
+.filters { display: flex; gap: 4px; flex-wrap: wrap; }
+.filters button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.shelf-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 2px; }
+@media (max-width: 1180px) { .shelf-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+.rcard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; cursor: grab; text-align: left; }
+.rcard:hover { border-color: var(--accent); }
+.rcard .rtop { display: flex; justify-content: space-between; gap: 6px; align-items: start; }
+.rcard .rt { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+.rcard .rm { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rcard .edit { border: 0; background: none; color: var(--accent); font-size: 12px; font-weight: 600; padding: 0; }
+.week-foot { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.week-foot .bar { flex: 1; min-width: 160px; }
+
+/* Groceries */
+.runs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .runs { grid-template-columns: minmax(0, 1fr); } }
+.run-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.aisle { display: flex; flex-direction: column; }
+.aisle .label { padding: 10px 0 4px; }
+.gitem { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+.gitem input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--good); margin: 0; }
+.gitem .gname { min-width: 0; overflow-wrap: anywhere; }
+.gitem .gqty { font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.gitem .gcost { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gitem.checked .gname { text-decoration: line-through; color: var(--muted); }
+.gitem .have { border: 0; background: none; font-size: 12px; color: var(--muted); padding: 2px 4px; border-radius: 4px; }
+.gitem .have:hover { color: var(--ink); background: var(--sunk); }
+.pantry summary { cursor: pointer; font-size: 13px; color: var(--muted); padding-top: 10px; }
+.addrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.addrow input[type="text"] { flex: 1; min-width: 160px; }
+
+/* Progress */
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.board > div { background: var(--surface); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.board .num { font-size: 32px; line-height: 1.05; }
+.board .unit { font-size: 15px; color: var(--muted); margin-left: 2px; }
+.board .hint { font-size: 12px; color: var(--muted); }
+@media (max-width: 620px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.wstrip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.wd { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-width: 0; }
+.wd.today { border-color: var(--accent); }
+.wd .dname { font-family: var(--display); font-weight: 600; font-size: 15px; }
+.dots { display: flex; gap: 4px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); display: inline-block; }
+.dot.on { background: var(--good); }
+.dot.miss { background: var(--warn); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.chart svg { width: 100%; height: auto; display: block; }
+.records { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rec { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.rec .num { font-size: 28px; line-height: 1.1; display: block; }
+@media (max-width: 520px) { .records { grid-template-columns: minmax(0, 1fr); } }
+
+/* Spend */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 7px 12px; font-size: 13.5px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.quickadd { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.quickadd input[type="number"] { width: 120px; }
+.trips { display: flex; flex-direction: column; }
+.trip { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto 32px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.trip .amt { font-weight: 600; }
+.stats3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .stats3 { grid-template-columns: minmax(0, 1fr); } .trip { grid-template-columns: 88px minmax(0, 1fr) auto 32px; } }
+
+/* Overlay */
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(10, 14, 22, .45); display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.panel { background: var(--surface); border-radius: 14px; width: min(640px, 100%); max-height: 100%; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.fgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.fgrid .f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fgrid .f.w2 { grid-column: span 2; }
+.fgrid .f.w4 { grid-column: 1 / -1; }
+.fgrid input, .fgrid select { width: 100%; }
+@media (max-width: 560px) { .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .bar > i, .toast { transition: none; } }
+</style>
+
+<div class="app">
+  <aside class="rail">
+    <div>
+      <h1>Cut to 160</h1>
+      <p class="muted small" id="rail-sub">190 → 160 lb</p>
+    </div>
+    <div class="mini">
+      <div class="mini-row"><span class="label">7-day avg</span><span><span class="num big" id="m-avg">–</span> <span class="muted small">lb</span></span></div>
+      <div class="bar"><i id="m-bar"></i></div>
+      <div class="mini-row small muted"><span id="m-pct">0% of the way</span><span>Streak <b class="tab-num" id="m-streak">0</b></span></div>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab" data-tab="today">Today <kbd>1</kbd></button>
+      <button class="tab" data-tab="week">Week <kbd>2</kbd></button>
+      <button class="tab" data-tab="groceries">Groceries <kbd>3</kbd></button>
+      <button class="tab" data-tab="progress">Progress <kbd>4</kbd></button>
+      <button class="tab" data-tab="spend">Spend <kbd>5</kbd></button>
+    </nav>
+    <p class="rail-foot">Keys: 1–5 switch tabs. On Today, j / k move between rows and Enter checks one off.</p>
+  </aside>
+
+  <main>
+    <div id="conn" class="banner" hidden></div>
+
+    <!-- TODAY -->
+    <section class="view" id="v-today" data-view="today">
+      <div class="view-head">
+        <div class="datebar">
+          <button class="icon-btn" id="d-prev" aria-label="Previous day">‹</button>
+          <span class="day" id="d-label">Today</span>
+          <button class="icon-btn" id="d-next" aria-label="Next day">›</button>
+          <button class="btn quiet" id="d-today" hidden>Back to today</button>
+        </div>
+        <span class="chip accent" id="d-plan">–</span>
+      </div>
+      <div id="plan-nudge" class="banner" hidden><span><b>No meal plan for this week yet.</b> It takes about 10 minutes.</span><button class="btn primary" data-goto="week">Plan this week →</button></div>
+      <div class="today-grid">
+        <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+          <div class="totals">
+            <div class="mini"><div class="mini-row"><span class="label">Protein</span><span><span class="num" id="t-p">0</span> <span class="muted small" id="t-p-of">/ 170 g</span></span></div><div class="bar" id="t-p-bar"><i></i></div></div>
+            <div class="mini"><div class="mini-row"><span class="label">Calories</span><span><span class="num" id="t-k">0</span> <span class="muted small" id="t-k-of">/ 2,000</span></span></div><div class="bar" id="t-k-bar"><i></i></div></div>
+          </div>
+          <div class="checklist" id="checklist"></div>
+        </div>
+        <div class="side">
+          <div class="card dinner-card" id="dinner-card"></div>
+          <div class="card" id="budget-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEEK -->
+    <section class="view" id="v-week" data-view="week" hidden>
+      <div class="view-head">
+        <div class="datebar">
+          <button class="icon-btn" id="w-prev" aria-label="Previous week">‹</button>
+          <span class="day" id="w-label">This week</span>
+          <button class="icon-btn" id="w-next" aria-label="Next week">›</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="w-clear">Clear week</button>
+          <button class="btn primary" id="w-fill">Fill week</button>
+        </div>
+      </div>
+      <p class="muted small" id="w-hint">Click a cell, then a recipe. Or drag a recipe onto a cell.</p>
+      <div class="week-wrap">
+        <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+          <div class="grid-scroll"><div class="wgrid" id="wgrid"></div></div>
+          <div class="card"><div class="week-foot" id="week-foot"></div></div>
+        </div>
+        <div class="shelf">
+          <div class="view-head"><h3>Recipes</h3><button class="btn" id="r-new">+ New</button></div>
+          <div class="filters" id="filters"></div>
+          <div class="shelf-list" id="shelf"></div>
+          <p class="muted small">Calories, protein and prices are estimates.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GROCERIES -->
+    <section class="view" id="v-groceries" data-view="groceries" hidden>
+      <div class="view-head">
+        <div>
+          <h2 id="g-title">Groceries</h2>
+          <p class="muted" id="g-sum">–</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="g-reset">Uncheck all</button>
+          <button class="btn primary" id="g-copy">Copy list</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="addrow">
+          <label class="label" for="g-add" style="align-self:center">Add item</label>
+          <input id="g-add" type="text" maxlength="80" placeholder="Paper towels, coffee, her requests…">
+          <div class="seg" id="g-store"><button type="button" data-v="Regular" aria-pressed="true">Regular</button><button type="button" data-v="Costco" aria-pressed="false">Costco</button></div>
+          <button class="btn primary" id="g-add-btn">Add</button>
+        </div>
+      </div>
+      <textarea id="g-copy-fallback" rows="8" hidden aria-label="Grocery list text"></textarea>
+      <div class="runs" id="runs"></div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="view" id="v-progress" data-view="progress" hidden>
+      <h2>Progress</h2>
+      <div class="board">
+        <div><span class="label">7-day avg</span><span><span class="num" id="s-avg">–</span><span class="unit">lb</span></span><span class="hint" id="s-avg-hint">Log a weigh-in</span></div>
+        <div><span class="label">Lost</span><span><span class="num" id="s-lost">–</span><span class="unit">lb</span></span><span class="hint" id="s-rate">&nbsp;</span></div>
+        <div><span class="label">To go</span><span><span class="num" id="s-togo">–</span><span class="unit">lb</span></span><span class="hint" id="s-eta">&nbsp;</span></div>
+        <div><span class="label">Streak</span><span><span class="num" id="s-streak">0</span><span class="unit">days</span></span><span class="hint">Never miss twice</span></div>
+      </div>
+      <div class="card">
+        <div class="view-head"><h3>This week</h3><span class="muted small" id="ws-score"></span></div>
+        <div class="wstrip" id="wstrip"></div>
+        <div class="legend"><span><span class="dot on"></span> trained</span><span><span class="dot on"></span> steps</span><span><span class="dot on"></span> protein</span><span><span class="dot miss"></span> missed</span></div>
+      </div>
+      <div class="card">
+        <div class="view-head"><h3>Weight trend</h3><span class="muted small">Dots are weigh-ins. The line is the 7-day average.</span></div>
+        <div class="chart" id="chart-weight"></div>
+      </div>
+      <div class="two">
+        <div class="card"><div class="view-head"><h3>Protein days</h3><span class="muted small">Days at 170 g+, per week</span></div><div class="chart" id="chart-protein"></div></div>
+        <div class="card"><div class="view-head"><h3>Meals on plan</h3><span class="muted small">Eaten as planned, % per week</span></div><div class="chart" id="chart-plan"></div></div>
+      </div>
+      <div class="records">
+        <div class="rec"><span class="label">Pull-ups</span><span class="num" id="r-pull">–</span><span class="muted small">Goal: 10 by week 16</span></div>
+        <div class="rec"><span class="label">Push-ups</span><span class="num" id="r-push">–</span><span class="muted small">Goal: 30+ in one set</span></div>
+        <div class="rec"><span class="label">AMRAP rounds</span><span class="num" id="r-amrap">–</span><span class="muted small">25-minute Friday test</span></div>
+      </div>
+    </section>
+
+    <!-- SPEND -->
+    <section class="view" id="v-spend" data-view="spend" hidden>
+      <h2>Grocery spend</h2>
+      <div class="card">
+        <form class="quickadd" id="sp-form">
+          <input id="sp-date" type="date" aria-label="Trip date">
+          <div class="seg" id="sp-store"><button type="button" data-v="Costco" aria-pressed="false">Costco</button><button type="button" data-v="Regular" aria-pressed="true">Regular</button><button type="button" data-v="Other" aria-pressed="false">Other</button></div>
+          <input id="sp-amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="$ total" aria-label="Receipt total">
+          <button class="btn primary" type="submit">Add trip</button>
+        </form>
+      </div>
+      <div class="stats3">
+        <div class="rec"><span class="label">This week</span><span class="num" id="sp-week">$0</span><span class="muted small" id="sp-week-hint">Budget $150–200</span></div>
+        <div class="rec"><span class="label" id="sp-month-label">This month</span><span class="num" id="sp-month">$0</span><span class="muted small" id="sp-trips-n">0 trips</span></div>
+        <div class="rec"><span class="label">Avg per week</span><span class="num" id="sp-avg">–</span><span class="muted small">Last 8 weeks with spending</span></div>
+      </div>
+      <div class="card"><div class="view-head"><h3>By week</h3><span class="muted small">Shaded band is the $150–200 budget</span></div><div class="chart" id="chart-spend"></div></div>
+      <div class="card"><h3>Trips</h3><div class="trips" id="trips"></div></div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  // ---------- constants ----------
+  const DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+  const SLOTS = ["breakfast", "lunch", "snack", "dinner"];
+  const SLOT_LABEL = { breakfast: "Breakfast", lunch: "Lunch", snack: "Snack", dinner: "Dinner" };
+  const SLOT_SERVINGS = { breakfast: 1, lunch: 1, snack: 1, dinner: 2 };
+  const SESSIONS = ["BJJ", "Upper strength", "Legs + conditioning", "Full-body AMRAP", "Hike / long walk", "Mobility / rest day"];
+  // by JS getDay()
+  const PLAN = { 1: "Upper strength", 2: "BJJ", 3: "Legs + conditioning", 4: "BJJ", 5: "BJJ or AMRAP", 6: "Open mat or hike", 0: "Mobility + meal prep" };
+  const PLAN_SESSION = { 1: "Upper strength", 2: "BJJ", 3: "Legs + conditioning", 4: "BJJ", 5: "BJJ", 6: "BJJ", 0: "Mobility / rest day" };
+  const COOK_TAG = { 1: "Cook after lifting", 2: "Slow cooker", 3: "Cook after lifting", 4: "Slow cooker", 5: "Slow cooker", 6: "Flexible", 0: "Prep day" };
+  const WORKOUT_STEPS = {
+    1: ["4 rounds, 60 s rest:", "Pull-up work: 5 slow negatives, then max chair-assisted reps", "Push-ups on the handles, 1–2 short of failure", "One-arm kettlebell row ×12 per side", "Overhead press ×8–10 per side", "Curls ×12, then diamond push-ups to max", "Finisher: farmer's carry 3 × 60 s, dead hang to max"],
+    2: ["6:30 class, stay for open mat", "Slow cooker to Warm before you leave"],
+    3: ["5 rounds: goblet squat ×15, reverse lunge ×10 per leg, swings ×20", "12-minute EMOM: odd 15 swings, even 10 burpees", "Finisher: wall sit 2 × 90 s"],
+    4: ["6:30 class, stay for open mat", "Slow cooker to Warm before you leave"],
+    5: ["6:30 class and open mat, or at home:", "25-minute AMRAP: 10 swings, 10 push-ups, 5 pull-up negatives, 10 goblet squats, 2 min fast incline walk", "Log your rounds in Progress"],
+    6: ["Open mat, or a 45-minute hike or incline walk"],
+    0: ["Easy walk and 10 minutes of mobility", "Plan next week and shop (Week and Groceries tabs)"]
+  };
+  const AISLES = ["Meat & seafood", "Produce", "Dairy & eggs", "Frozen", "Pantry", "Bakery", "Other"];
+  const DEFAULT_DINNERS = { mon: "sheet-pan-chicken", tue: "salsa-chicken", wed: "turkey-taco-bowls", thu: "turkey-chili", fri: "chicken-tikka", sat: "shrimp-stir-fry", sun: "beef-stew" };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (n) => "$" + (Math.round(n)).toLocaleString();
+  const money2 = (n) => "$" + n.toFixed(2);
+  const fmt1 = (n) => (Math.round(n * 10) / 10).toFixed(1);
+  const comma = (n) => Math.round(n).toLocaleString();
+
+  // ---------- dates ----------
+  function isoOf(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function parseIso(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+  function addDays(s, n) { const d = parseIso(s); d.setDate(d.getDate() + n); return isoOf(d); }
+  function todayIso() { return isoOf(new Date()); }
+  function mondayOf(s) { return addDays(s, -((parseIso(s).getDay() + 6) % 7)); }
+  function dayKeyOf(s) { return DAY_KEYS[(parseIso(s).getDay() + 6) % 7]; }
+  function shortDate(s) { return parseIso(s).toLocaleDateString(undefined, { month: "short", day: "numeric" }); }
+
+  // ---------- state ----------
+  let db = null, canWrite = true, loaded = { days: false, recipes: false, weeks: false };
+  let cfg = { start: 190, goal: 160 };
+  let settings = { kcal: 2000, protein: 170, budgetLow: 150, budgetHigh: 200 };
+  let days = {}, recipes = {}, weeks = {}, lists = {}, trips = [];
+  let selDate = todayIso();
+  let weekMon = mondayOf(todayIso());
+  let selCell = null;           // {dk, slot}
+  let shelfFilter = "all";
+  let openForm = null;          // {kind:'swap'|'out', slot}
+  let rowFocus = 0;
+  let gStore = "Regular", spStore = "Regular";
+  let hideWeight = false;
+  try { hideWeight = localStorage.getItem("hideWeight") === "1"; } catch (_) {}
+
+  // ---------- toast ----------
+  let toastT = null;
+  function toast(msg, err) {
+    const t = $("toast"); t.textContent = msg; t.classList.toggle("err", !!err); t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), err ? 3500 : 1400);
+  }
+  async function write(fn, okMsg) {
+    if (!db) { toast("Sign in to claude.ai to save.", true); return false; }
+    if (!canWrite) { toast("You can view this page but not edit it.", true); return false; }
+    try { await fn(); if (okMsg !== null) toast(okMsg || "Saved ✓"); return true; }
+    catch (e) {
+      if (e && e.code === "invalid_argument") { canWrite = false; toast("You can view this page but not edit it.", true); }
+      else if (e && e.code === "quota_exceeded") toast("Storage is full. Delete old trips or recipes.", true);
+      else toast("Couldn't save. Try again.", true);
+      return false;
+    }
+  }
+
+  // ---------- recipe helpers ----------
+  function R(id) { return id && recipes[id] ? recipes[id] : null; }
+  function recipeList() { return Object.values(recipes).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name)); }
+  function costPerServing(r) { return (r.ingredients || []).reduce((a, i) => a + (Number(i.cost) || 0), 0) / (r.servings || 1); }
+  function methodLabel(r) { return r.method === "slow" ? "Slow cooker" : r.method === "quick" ? "Quick" : r.type === "breakfast" ? "Breakfast" : "Snack"; }
+  function weekDoc(mon) { return weeks[mon] || null; }
+  function plannedId(iso, slot) { const w = weekDoc(mondayOf(iso)); return w && w.days && w.days[dayKeyOf(iso)] ? w.days[dayKeyOf(iso)][slot] || null : null; }
+  function weekHasPlan(mon) { const w = weekDoc(mon); if (!w || !w.days) return false; return DAY_KEYS.some((k) => w.days[k] && SLOTS.some((s) => w.days[k][s])); }
+
+  // ---------- day totals ----------
+  function mealMacros(iso, slot) {
+    const log = (days[iso] && days[iso].meals && days[iso].meals[slot]) || {};
+    if (log.status !== "ate") return null;
+    if (log.out) return { kcal: Number(log.out.kcal) || 0, protein: Number(log.out.protein) || 0 };
+    const r = R(log.recipeId || plannedId(iso, slot));
+    return r ? { kcal: r.kcal || 0, protein: r.protein || 0 } : { kcal: Number(log.kcal) || 0, protein: Number(log.protein) || 0 };
+  }
+  function dayTotals(iso) {
+    let kcal = 0, protein = 0;
+    for (const s of SLOTS) { const m = mealMacros(iso, s); if (m) { kcal += m.kcal; protein += m.protein; } }
+    return { kcal, protein };
+  }
+
+  // ---------- weight stats (carried over) ----------
+  function weightsSorted() { return Object.keys(days).filter((k) => typeof days[k].weight === "number").sort().map((k) => ({ date: k, w: days[k].weight })); }
+  function avgEnding(dateIso, ws) {
+    const from = addDays(dateIso, -6);
+    const win = ws.filter((p) => p.date >= from && p.date <= dateIso);
+    return win.length ? win.reduce((a, p) => a + p.w, 0) / win.length : null;
+  }
+  function activeDay(k) { const s = days[k] && days[k].session; return !!s && s !== "Missed"; }
+  function streak() { let d = todayIso(); if (!activeDay(d)) d = addDays(d, -1); let n = 0; while (activeDay(d)) { n++; d = addDays(d, -1); } return n; }
+  function currentAvg() { const ws = weightsSorted(); let c = avgEnding(todayIso(), ws); if (c == null && ws.length) c = ws[ws.length - 1].w; return c; }
+
+  // ---------- saving a day ----------
+  function saveDay(iso, patch) {
+    const merged = Object.assign({ date: iso }, days[iso] || {}, patch);
+    days[iso] = merged;
+    if (patch.meals) merged.protein = dayTotals(iso).protein >= settings.protein;
+    renderAll();
+    write(() => db.doc("days/" + iso).set(merged));
+  }
+  function setMeal(slot, val) {
+    const meals = Object.assign({}, (days[selDate] && days[selDate].meals) || {});
+    if (val == null) delete meals[slot]; else meals[slot] = val;
+    openForm = null;
+    saveDay(selDate, { meals });
+  }
+
+  // =============== RENDER: rail ===============
+  function renderRail() {
+    const cur = currentAvg();
+    $("rail-sub").textContent = `${cfg.start} → ${cfg.goal} lb`;
+    if (cur == null) { $("m-avg").textContent = "–"; $("m-bar").style.width = "0%"; $("m-pct").textContent = "Log a weigh-in"; }
+    else {
+      const pct = Math.max(0, Math.min(1, (cfg.start - cur) / (cfg.start - cfg.goal)));
+      $("m-avg").textContent = fmt1(cur); $("m-bar").style.width = (pct * 100).toFixed(1) + "%"; $("m-pct").textContent = Math.round(pct * 100) + "% of the way";
+    }
+    $("m-streak").textContent = streak();
+  }
+
+  // =============== RENDER: Today ===============
+  function rowHtml({ key, state, title, meta, acts, extra }) {
+    return `<div class="trow ${state || ""}" tabindex="0" data-row="${key}"><span class="tick" aria-hidden="true">${state === "done" ? "✓" : state === "missed" ? "!" : ""}</span>
+      <div class="tbody"><span class="ttitle">${title}</span>${meta ? `<span class="tmeta">${meta}</span>` : ""}${extra || ""}</div><div class="tacts">${acts || ""}</div></div>`;
+  }
+  function recipeOptions(selected, filterFn) {
+    return recipeList().filter(filterFn || (() => true)).map((r) => `<option value="${esc(r.id)}"${r.id === selected ? " selected" : ""}>${esc(r.name)} · ${r.protein} g</option>`).join("");
+  }
+  function renderToday() {
+    const t = todayIso(), d = parseIso(selDate), gd = d.getDay();
+    const isToday = selDate === t;
+    $("d-label").textContent = isToday ? "Today · " + d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) : d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+    $("d-next").disabled = selDate >= t;
+    $("d-today").hidden = isToday;
+    $("d-plan").textContent = PLAN[gd] + " · " + COOK_TAG[gd];
+    $("plan-nudge").hidden = !(loaded.weeks && loaded.recipes && !weekHasPlan(mondayOf(selDate)));
+
+    const tot = dayTotals(selDate);
+    $("t-p").textContent = comma(tot.protein); $("t-p-of").textContent = "/ " + settings.protein + " g";
+    $("t-k").textContent = comma(tot.kcal); $("t-k-of").textContent = "/ " + comma(settings.kcal);
+    const pb = $("t-p-bar"), kb = $("t-k-bar");
+    pb.firstElementChild.style.width = Math.min(100, tot.protein / settings.protein * 100) + "%";
+    pb.classList.toggle("good", tot.protein >= settings.protein);
+    kb.firstElementChild.style.width = Math.min(100, tot.kcal / settings.kcal * 100) + "%";
+    kb.classList.toggle("warn", tot.kcal > settings.kcal * 1.05);
+
+    const day = days[selDate] || {};
+    const rows = [];
+    // weight
+    if (!hideWeight) {
+      const has = typeof day.weight === "number";
+      rows.push(rowHtml({ key: "weight", state: has ? "done" : "", title: "Morning weigh-in",
+        meta: has ? `${fmt1(day.weight)} lb logged` : "After the bathroom, before eating",
+        acts: `<input id="w-in" type="number" step="0.1" min="80" max="400" inputmode="decimal" style="width:96px" placeholder="lb" value="${has ? day.weight : ""}" aria-label="Weight in pounds"><button class="btn ${has ? "" : "primary"} act-main" data-act="weight">Save</button><button class="btn quiet" data-act="noscale" title="Hide until you have a scale">No scale yet</button>` }));
+    }
+    // meals
+    for (const slot of SLOTS) {
+      const pid = plannedId(selDate, slot);
+      const log = (day.meals && day.meals[slot]) || {};
+      const rid = log.recipeId || pid;
+      const r = R(rid);
+      let title, meta, state = "", acts, extra = "";
+      const label = `<span class="label">${SLOT_LABEL[slot]}</span>`;
+      if (log.status === "ate" && log.out) {
+        title = `${label}<br>Ate out`; meta = `≈ ${comma(log.out.kcal)} kcal · ${log.out.protein} g protein`; state = "done";
+      } else if (r) {
+        const lo = slot === "lunch" && plannedId(addDays(selDate, -1), "dinner") === rid ? " (leftovers)" : "";
+        title = `${label}<br>${esc(r.name)}${lo}`;
+        meta = `${r.kcal} kcal · ${r.protein} g protein · ${esc(r.handPortions || "")}${r.portionGrams ? " · ≈ " + r.portionGrams + " g" : ""}`;
+        if (log.status === "ate") state = "done";
+      } else {
+        title = `${label}<br><span class="muted">Nothing planned</span>`; meta = "Pick something, or plan the week";
+      }
+      if (log.status === "ate" && log.recipeId && log.recipeId !== pid) meta += " · swapped";
+      if (log.status === "skipped") { state = "skipped"; meta = "Skipped"; }
+      if (log.status) {
+        acts = `<button class="btn quiet act-main" data-act="undo" data-slot="${slot}">Undo</button>`;
+      } else {
+        acts = (r ? `<button class="btn primary act-main" data-act="ate" data-slot="${slot}">Ate it</button>` : "") +
+          `<button class="btn${r ? "" : " act-main"}" data-act="swap" data-slot="${slot}">${r ? "Swapped" : "Pick"}</button>` +
+          `<button class="btn quiet" data-act="skip" data-slot="${slot}">Skip</button>`;
+      }
+      if (openForm && openForm.slot === slot) {
+        extra = `<div class="subform"><select id="swap-sel" aria-label="What did you eat?">${recipeOptions(rid)}<option value="__out">Ate out / something else</option></select>
+          <span id="out-fields" hidden><input id="out-k" type="number" min="0" max="3000" placeholder="kcal" aria-label="Calories estimate"> <input id="out-p" type="number" min="0" max="300" placeholder="protein g" aria-label="Protein estimate"></span>
+          <button class="btn primary" data-act="swap-save" data-slot="${slot}">Save</button><button class="btn quiet" data-act="swap-cancel">Cancel</button></div>`;
+      }
+      rows.push(rowHtml({ key: "meal-" + slot, state, title, meta, acts, extra }));
+    }
+    // workout
+    const sess = day.session || "";
+    const wState = sess === "Missed" ? "missed" : sess ? "done" : "";
+    const planned = PLAN_SESSION[gd];
+    rows.push(rowHtml({ key: "workout", state: wState, title: `<span class="label">Training</span><br>${esc(sess && sess !== "Missed" ? sess : PLAN[gd])}`,
+      meta: sess === "Missed" ? "Missed. Don't miss twice." : sess ? "Done" : "Planned for today",
+      extra: `<details class="steps"><summary>Workout details</summary><ul>${(WORKOUT_STEPS[gd] || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></details>
+        <details class="steps"><summary>Log test numbers (pull-ups, push-ups, AMRAP)</summary><div class="subform">
+          <input id="n-pull" type="number" min="0" max="60" placeholder="pull-ups" aria-label="Pull-ups, best set" value="${day.pullups ?? ""}">
+          <input id="n-push" type="number" min="0" max="200" placeholder="push-ups" aria-label="Push-ups, best set" value="${day.pushups ?? ""}">
+          <input id="n-amrap" type="number" min="0" max="60" placeholder="AMRAP rds" aria-label="AMRAP rounds" value="${day.amrap ?? ""}">
+          <button class="btn" data-act="nums">Save numbers</button></div></details>`,
+      acts: sess ? `<button class="btn quiet act-main" data-act="w-undo">Undo</button>` :
+        `<select id="w-sel" aria-label="Session">${SESSIONS.map((s) => `<option${s === planned ? " selected" : ""}>${s}</option>`).join("")}</select><button class="btn primary act-main" data-act="w-done">Done</button><button class="btn quiet" data-act="w-miss">Missed</button>` }));
+    // steps
+    rows.push(rowHtml({ key: "steps", state: day.steps ? "done" : "", title: `<span class="label">Daily base</span><br>12k steps`, meta: "Walking pad on every call",
+      acts: `<button class="btn ${day.steps ? "quiet" : "primary"} act-main" data-act="steps">${day.steps ? "Undo" : "Hit it"}</button>` }));
+    if (hideWeight) rows.push(`<div class="trow" style="grid-template-columns:1fr"><button class="btn quiet" data-act="showscale" style="justify-self:start">Got a scale? Show the morning weigh-in</button></div>`);
+    $("checklist").innerHTML = rows.join("");
+    if (openForm) { const sel = $("swap-sel"); if (sel) { sel.onchange = () => { $("out-fields").hidden = sel.value !== "__out"; }; } }
+
+    renderDinnerCard(gd);
+    renderBudgetCard();
+  }
+
+  function timingLines(gd, r) {
+    const slow = r && r.method === "slow";
+    if (gd === 2 || gd === 4) return slow ? [["10:00", "Ingredients in, Low for 8 h"], ["6:15", "Switch to Warm, leave for BJJ"], ["8:00", "Dinner's ready when she's home"]] :
+      [["5:30", "Cook now, before BJJ"], ["6:15", "Covered in the oven at 170°F"], ["8:00", "Eat"]];
+    if (gd === 5) return slow ? [["10:00", "Ingredients in, Low for 8 h"], ["6:15", "Warm, then BJJ (or AMRAP at 5:15)"], ["8:00", "Eat"]] : [["5:15", "AMRAP at home"], ["6:15", "Start cooking"], ["8:00", "Eat"]];
+    if (gd === 1 || gd === 3) return slow ? [["10:00", "Ingredients in, Low for 8 h"], ["5:15", "Lift"], ["8:00", "Eat"]] : [["5:15", "Lift (45 min)"], ["6:15", "Start cooking"], ["8:00", "Eat"]];
+    if (gd === 0) return [["Afternoon", "Shop and batch-prep for the week"], ["8:00", "Eat"]];
+    return slow ? [["11:00", "Ingredients in, Low for 8 h"], ["8:00", "Eat"]] : [["7:00", "Start cooking"], ["8:00", "Eat"]];
+  }
+  function renderDinnerCard(gd) {
+    const day = days[selDate] || {};
+    const log = (day.meals && day.meals.dinner) || {};
+    const r = R(log.recipeId || plannedId(selDate, "dinner"));
+    const tomorrow = addDays(selDate, 1), tr = R(plannedId(tomorrow, "dinner"));
+    const tLine = tr ? `<p class="small"><span class="label">Tomorrow</span><br>${esc(tr.name)} · ${methodLabel(tr)}${tr.method === "slow" ? " → thaw the meat and prep veg tonight" : ""}</p>` : "";
+    if (!r) {
+      $("dinner-card").innerHTML = `<span class="label">Dinner by 8</span><div class="empty">No dinner planned for this day.<br><button class="btn primary" data-goto="week" style="margin-top:10px">Plan it in Week</button></div>${tLine}`;
+      return;
+    }
+    $("dinner-card").innerHTML = `<span class="label">Dinner by 8 · ${methodLabel(r)}</span>
+      <div class="rname">${esc(r.name)}</div>
+      <p class="muted small">${r.kcal} kcal · ${r.protein} g protein per serving · makes ${r.servings}</p>
+      <div class="timing">${timingLines(gd, r).map(([a, b]) => `<div><b>${a}</b><span>${esc(b)}</span></div>`).join("")}</div>
+      <p class="small"><span class="label">Your plate</span><br>${esc(r.handPortions || "")}${r.portionGrams ? " · ≈ " + r.portionGrams + " g" : ""}</p>
+      <details class="steps"><summary>Ingredients and steps</summary>
+        <ul>${(r.ingredients || []).map((i) => `<li>${esc(i.qty)} ${esc(i.unit)} ${esc(i.name)}</li>`).join("")}</ul>
+        <ol>${(r.steps || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details>
+      ${tLine}`;
+  }
+
+  // ---------- spend helpers ----------
+  function spentInWeek(mon) { const end = addDays(mon, 6); return trips.filter((t) => t.date >= mon && t.date <= end).reduce((a, t) => a + (Number(t.amount) || 0), 0); }
+  function renderBudgetCard() {
+    const mon = mondayOf(todayIso());
+    const spent = spentInWeek(mon), est = groceryModel(mon).total;
+    const pct = Math.min(100, spent / settings.budgetHigh * 100);
+    const state = spent > settings.budgetHigh ? "warn" : "";
+    $("budget-card").innerHTML = `<div class="mini-row"><span class="label">Groceries this week</span><span class="chip ${spent > settings.budgetHigh ? "warn" : spent > 0 ? "good" : ""}">${spent > settings.budgetHigh ? "Over" : spent > 0 ? "On track" : "No trips yet"}</span></div>
+      <div><span class="num" style="font-size:30px">${money(spent)}</span> <span class="muted small">of $${settings.budgetLow}–${settings.budgetHigh}</span></div>
+      <div class="bar ${state}"><i style="width:${pct}%"></i></div>
+      <p class="muted small">This week's list is estimated at ${money(est)}. <button class="btn quiet" data-goto="spend" style="padding:0 4px">Log a trip</button></p>`;
+  }
+
+  // =============== RENDER: Week ===============
+  function weekDays(mon) { return DAY_KEYS.map((k, i) => ({ dk: k, iso: addDays(mon, i) })); }
+  function renderWeek() {
+    const t = todayIso();
+    const w = weekDoc(weekMon) || { days: {} };
+    const end = addDays(weekMon, 6);
+    $("w-label").textContent = (weekMon === mondayOf(t) ? "This week · " : "") + shortDate(weekMon) + " – " + shortDate(end);
+    $("w-hint").textContent = w.starter ? "Starter week. Swap anything: click a cell, then a recipe, or drag a recipe onto a cell." : "Click a cell, then a recipe. Or drag a recipe onto a cell.";
+    const wd = weekDays(weekMon);
+    let h = `<div class="corner"></div>`;
+    for (const { dk, iso } of wd) {
+      const gd = parseIso(iso).getDay();
+      h += `<div class="colhead${iso === t ? " today" : ""}"><span class="dname">${DAY_SHORT[gd]} <span class="muted small" style="font-family:var(--body);font-weight:400">${parseIso(iso).getDate()}</span></span><span class="dsub">${PLAN[gd]}</span><span class="dsub">${COOK_TAG[gd] === "Slow cooker" ? "◷ " : ""}${COOK_TAG[gd]}</span></div>`;
+    }
+    for (const slot of SLOTS) {
+      h += `<div class="rowlab">${SLOT_LABEL[slot]}</div>`;
+      wd.forEach(({ dk }, i) => {
+        const id = w.days && w.days[dk] ? w.days[dk][slot] : null, r = R(id);
+        const sel = selCell && selCell.dk === dk && selCell.slot === slot;
+        const prevDinner = i > 0 ? (w.days && w.days[DAY_KEYS[i - 1]] ? w.days[DAY_KEYS[i - 1]].dinner : null) : null;
+        h += `<div class="cell${sel ? " sel" : ""}" data-dk="${dk}" data-slot="${slot}" tabindex="0" role="button" aria-label="${SLOT_LABEL[slot]} ${dk}">` +
+          (r ? `${slot === "lunch" && id === prevDinner ? `<span class="lo">Leftovers</span>` : ""}<span class="cname">${esc(r.name)}</span><span class="cmeta">${r.kcal} kcal · ${r.protein} g</span><button class="clear" data-clear="1" aria-label="Clear">×</button>` :
+            (id ? `<span class="cempty">Recipe removed</span><button class="clear" data-clear="1" aria-label="Clear">×</button>` : `<span class="cempty">+ add</span>`)) + `</div>`;
+      });
+    }
+    h += `<div class="rowlab">Total</div>`;
+    for (const { dk } of wd) {
+      let k = 0, p = 0, n = 0;
+      for (const s of SLOTS) { const r = R(w.days && w.days[dk] ? w.days[dk][s] : null); if (r) { k += r.kcal; p += r.protein; n++; } }
+      const pc = p >= settings.protein ? "good" : n ? "warn" : "";
+      const kc = k > settings.kcal * 1.05 ? "warn" : n ? "good" : "";
+      h += `<div class="colfoot"><span class="chip ${pc}">${p} g</span><span class="chip ${kc}">${comma(k)} kcal</span></div>`;
+    }
+    $("wgrid").innerHTML = h;
+
+    const g = groceryModel(weekMon);
+    const pct = Math.min(100, g.total / settings.budgetHigh * 100);
+    const over = g.total > settings.budgetHigh;
+    $("week-foot").innerHTML = `<span><span class="label">Est. groceries</span><br><span class="num" style="font-size:26px">${money(g.total)}</span> <span class="muted small">budget $${settings.budgetLow}–${settings.budgetHigh}</span></span>
+      <div class="bar ${over ? "warn" : "good"}"><i style="width:${pct}%"></i></div>
+      <button class="btn" data-goto="groceries">Open grocery list →</button>`;
+    renderShelf();
+  }
+  function shelfMatches(r, f) {
+    if (f === "all") return true;
+    if (f === "slow") return r.method === "slow";
+    if (f === "quick") return r.method === "quick";
+    return r.type === f;
+  }
+  function renderShelf() {
+    const filters = [["all", "All"], ["slow", "Slow cooker"], ["quick", "Quick"], ["breakfast", "Breakfast"], ["snack", "Snack"]];
+    let forced = null;
+    if (selCell) {
+      if (selCell.slot === "dinner" && (selCell.dk === "tue" || selCell.dk === "thu")) forced = "slow";
+      else if (selCell.slot === "breakfast") forced = "breakfast";
+      else if (selCell.slot === "snack") forced = "snack";
+    }
+    const f = forced || shelfFilter;
+    $("filters").innerHTML = filters.map(([v, l]) => `<button type="button" data-filter="${v}" aria-pressed="${f === v}">${l}</button>`).join("");
+    const list = recipeList().filter((r) => shelfMatches(r, f));
+    const note = forced === "slow" ? `<p class="muted small">BJJ night: slow-cooker recipes only.</p>` : selCell ? `<p class="muted small">Picking for ${SLOT_LABEL[selCell.slot].toLowerCase()} on ${selCell.dk[0].toUpperCase() + selCell.dk.slice(1)}.</p>` : "";
+    $("shelf").innerHTML = note + (list.length ? list.map((r) => `<div class="rcard" draggable="true" data-rid="${esc(r.id)}" tabindex="0" role="button">
+        <div class="rtop"><span class="rt">${esc(r.name)}</span><span class="chip">${methodLabel(r)}</span></div>
+        <span class="rm">${r.kcal} kcal · ${r.protein} g protein · ${money2(costPerServing(r))}/serving</span>
+        <span class="rm">${esc(r.handPortions || "")}</span>
+        <span><button class="edit" data-edit="${esc(r.id)}">Edit</button></span></div>`).join("") :
+      `<div class="empty">${loaded.recipes ? "No recipes here yet. Add one with + New." : "Loading recipes…"}</div>`);
+  }
+  async function saveWeek(mon, w) {
+    weeks[mon] = w; renderAll();
+    await write(() => db.doc("weeks/" + mon).set(w), null);
+  }
+  function assignCell(dk, slot, rid) {
+    const w = JSON.parse(JSON.stringify(weekDoc(weekMon) || { days: {} }));
+    w.days = w.days || {}; w.days[dk] = w.days[dk] || {};
+    if (rid) w.days[dk][slot] = rid; else delete w.days[dk][slot];
+    // Picking a dinner fills the next day's empty lunch with the leftovers
+    if (rid && slot === "dinner") {
+      const i = DAY_KEYS.indexOf(dk);
+      if (i < 6) { const nk = DAY_KEYS[i + 1]; w.days[nk] = w.days[nk] || {}; if (!w.days[nk].lunch) w.days[nk].lunch = rid; }
+    }
+    w.starter = false;
+    saveWeek(weekMon, w).then(() => toast(rid ? "Added ✓" : "Cleared"));
+  }
+  function pickDefault(pred, avoid) { const l = recipeList().filter(pred); return (l.find((r) => r.id !== avoid) || l[0] || {}).id || null; }
+  function fillWeek() {
+    if (!recipeList().length) { toast("Add some recipes first.", true); return; }
+    const w = JSON.parse(JSON.stringify(weekDoc(weekMon) || { days: {} }));
+    w.days = w.days || {};
+    const breakfasts = recipeList().filter((r) => r.type === "breakfast"), snacks = recipeList().filter((r) => r.type === "snack");
+    DAY_KEYS.forEach((dk, i) => {
+      const d = w.days[dk] = w.days[dk] || {};
+      if (!d.dinner) {
+        const def = DEFAULT_DINNERS[dk];
+        const needSlow = dk === "tue" || dk === "thu";
+        d.dinner = R(def) && (!needSlow || R(def).method === "slow") ? def : pickDefault((r) => r.type === "dinner" && (!needSlow || r.method === "slow"));
+      }
+    });
+    DAY_KEYS.forEach((dk, i) => {
+      const d = w.days[dk];
+      if (!d.lunch) d.lunch = i > 0 ? w.days[DAY_KEYS[i - 1]].dinner : pickDefault((r) => r.type === "dinner" && r.method === "quick", d.dinner);
+      if (!d.breakfast && breakfasts.length) d.breakfast = breakfasts[i % breakfasts.length].id;
+      if (!d.snack && snacks.length) d.snack = snacks[i % snacks.length].id;
+    });
+    saveWeek(weekMon, w).then(() => toast("Week filled ✓"));
+  }
+
+  // =============== Groceries ===============
+  function itemKey(name, unit) { return (name + "|" + unit).toLowerCase().replace(/[^a-z0-9|]+/g, "-"); }
+  function roundQty(q, unit) {
+    const u = (unit || "").toLowerCase();
+    if (u === "lb") return Math.ceil(q * 2) / 2;
+    if (u === "cup") return Math.ceil(q * 2) / 2;
+    if (u === "oz") return Math.ceil(q);
+    return Math.ceil(q - 1e-9);
+  }
+  function groceryModel(mon) {
+    const w = weekDoc(mon);
+    const need = {};
+    if (w && w.days) for (const dk of DAY_KEYS) { const d = w.days[dk] || {}; for (const s of SLOTS) if (d[s]) need[d[s]] = (need[d[s]] || 0) + SLOT_SERVINGS[s]; }
+    const items = {};
+    for (const rid in need) {
+      const r = R(rid); if (!r) continue;
+      const batches = Math.ceil(need[rid] / (r.servings || 1));
+      for (const ing of r.ingredients || []) {
+        const key = itemKey(ing.name, ing.unit);
+        const it = items[key] = items[key] || { key, name: ing.name, unit: ing.unit, qty: 0, cost: 0, store: ing.store || "Regular", aisle: ing.aisle || "Other", staple: !!ing.staple, for: [] };
+        it.qty += (Number(ing.qty) || 0) * batches; it.cost += (Number(ing.cost) || 0) * batches;
+        if (!it.for.includes(r.name)) it.for.push(r.name);
+      }
+    }
+    const L = lists[mon] || {};
+    const have = L.have || {};
+    const arr = Object.values(items).map((it) => Object.assign(it, { qty: roundQty(it.qty, it.unit), have: have[it.key] != null ? !!have[it.key] : it.staple }));
+    for (const x of L.extras || []) arr.push({ key: "x-" + x.id, name: x.name, unit: "", qty: 0, cost: 0, store: x.store || "Regular", aisle: "Other", extra: true, have: false, for: [] });
+    const total = arr.filter((i) => !i.have).reduce((a, i) => a + i.cost, 0);
+    return { items: arr, total };
+  }
+  function qtyText(it) { if (it.extra || !it.qty) return ""; const q = Number.isInteger(it.qty) ? it.qty : it.qty.toFixed(1).replace(/\.0$/, ""); return `${q} ${it.unit}`.trim(); }
+  function renderGroceries() {
+    const mon = mondayOf(todayIso());
+    const g = groceryModel(mon), L = lists[mon] || {}, checked = L.checked || {};
+    $("g-title").textContent = "Groceries · " + shortDate(mon) + " – " + shortDate(addDays(mon, 6));
+    const active = g.items.filter((i) => !i.have);
+    const left = active.filter((i) => !checked[i.key]).length;
+    $("g-sum").textContent = active.length ? `Est. ${money(g.total)} · ${active.length} items · ${left} left` : "";
+    if (!weekHasPlan(mon) && !(L.extras || []).length) {
+      $("runs").innerHTML = `<div class="empty" style="grid-column:1/-1">No plan for this week yet, so there's nothing to buy. <button class="btn primary" data-goto="week">Plan this week</button></div>`;
+      return;
+    }
+    const runs = [["Costco", "Costco run"], ["Regular", "Regular store"]];
+    $("runs").innerHTML = runs.map(([store, title]) => {
+      const mine = g.items.filter((i) => (i.store === store) || (store === "Regular" && i.store !== "Costco"));
+      const act = mine.filter((i) => !i.have), pantry = mine.filter((i) => i.have);
+      const cost = act.reduce((a, i) => a + i.cost, 0);
+      const byAisle = AISLES.map((a) => [a, act.filter((i) => (AISLES.includes(i.aisle) ? i.aisle : "Other") === a)]).filter(([, l]) => l.length);
+      return `<div class="card"><div class="run-head"><h3>${title}</h3><span class="muted small">${act.length} items · ${money(cost)}</span></div>
+        ${byAisle.length ? byAisle.map(([a, l]) => `<div class="aisle"><span class="label">${a}</span>${l.map((i) => itemRow(i, checked)).join("")}</div>`).join("") : `<p class="muted small">Nothing from here this week.</p>`}
+        ${pantry.length ? `<details class="pantry"><summary>Pantry: already have (${pantry.length})</summary>${pantry.map((i) => `<div class="gitem"><span></span><span class="gname muted">${esc(i.name)}</span><span></span><button class="have" data-have="${esc(i.key)}">Need it</button></div>`).join("")}</details>` : ""}
+      </div>`;
+    }).join("");
+  }
+  function itemRow(i, checked) {
+    const c = !!checked[i.key];
+    return `<label class="gitem${c ? " checked" : ""}"><input type="checkbox" data-check="${esc(i.key)}"${c ? " checked" : ""}>
+      <span class="gname"><span class="gqty">${esc(qtyText(i))}</span>${esc(i.name)}${i.for.length ? `<br><span class="muted small">${esc(i.for.join(", "))}</span>` : ""}</span>
+      <span class="gcost">${i.cost ? money2(i.cost) : ""}</span>
+      ${i.extra ? `<button class="have" data-rmextra="${esc(i.key.slice(2))}" aria-label="Remove">Remove</button>` : `<button class="have" data-have="${esc(i.key)}" title="Already have it">Have it</button>`}</label>`;
+  }
+  function saveList(mon, L) { lists[mon] = L; renderGroceries(); renderBudgetCard(); write(() => db.doc("lists/" + mon).set(L), null); }
+  function curList() { const mon = mondayOf(todayIso()); return [mon, JSON.parse(JSON.stringify(lists[mon] || { checked: {}, have: {}, extras: [] }))]; }
+
+  // =============== Progress ===============
+  function renderProgress() {
+    const ws = weightsSorted(), t = todayIso();
+    const cur = currentAvg();
+    if (cur == null) {
+      $("s-avg").textContent = "–"; $("s-lost").textContent = "–"; $("s-togo").textContent = String(cfg.start - cfg.goal);
+      $("s-avg-hint").textContent = "Log a weigh-in"; $("s-rate").innerHTML = "&nbsp;"; $("s-eta").innerHTML = "&nbsp;";
+    } else {
+      const lost = cfg.start - cur, togo = Math.max(0, cur - cfg.goal);
+      $("s-avg").textContent = fmt1(cur); $("s-avg-hint").textContent = ws.length + (ws.length === 1 ? " weigh-in" : " weigh-ins");
+      $("s-lost").textContent = fmt1(Math.max(0, lost)); $("s-togo").textContent = fmt1(togo);
+      const prev = avgEnding(addDays(t, -7), ws);
+      if (prev != null) {
+        const rate = prev - cur;
+        $("s-rate").textContent = (rate >= 0 ? "−" : "+") + fmt1(Math.abs(rate)) + " lb this week";
+        $("s-eta").textContent = rate > 0.2 ? "≈ " + Math.ceil(togo / rate) + " weeks at this pace" : "Pace stalled: trim 200 kcal";
+      } else { $("s-rate").textContent = "Pace shows after week 1"; $("s-eta").innerHTML = "&nbsp;"; }
+    }
+    $("s-streak").textContent = streak();
+    let bp = null, bpu = null, ba = null;
+    for (const k in days) { const d = days[k];
+      if (typeof d.pullups === "number" && (bp == null || d.pullups > bp)) bp = d.pullups;
+      if (typeof d.pushups === "number" && (bpu == null || d.pushups > bpu)) bpu = d.pushups;
+      if (typeof d.amrap === "number" && (ba == null || d.amrap > ba)) ba = d.amrap; }
+    $("r-pull").textContent = bp ?? "–"; $("r-push").textContent = bpu ?? "–"; $("r-amrap").textContent = ba ?? "–";
+
+    // week strip
+    const mon = mondayOf(t); let tr = 0, st = 0, pr = 0; const hs = [];
+    for (let i = 0; i < 7; i++) { const k = addDays(mon, i), d = days[k] || {}, gd = parseIso(k).getDay();
+      if (activeDay(k)) tr++; if (d.steps) st++; if (d.protein) pr++;
+      const td = d.session === "Missed" ? "miss" : activeDay(k) ? "on" : "";
+      hs.push(`<div class="wd${k === t ? " today" : ""}"><span class="dname">${DAY_SHORT[gd]}</span><span class="dots"><span class="dot ${td}"></span><span class="dot ${d.steps ? "on" : ""}"></span><span class="dot ${d.protein ? "on" : ""}"></span></span></div>`); }
+    $("wstrip").innerHTML = hs.join("");
+    $("ws-score").textContent = `${tr}/7 trained · ${st}/7 steps · ${pr}/7 protein`;
+
+    renderWeightChart();
+    const weeksBack = [];
+    for (let i = 7; i >= 0; i--) weeksBack.push(addDays(mon, -7 * i));
+    $("chart-protein").innerHTML = barChart(weeksBack.map((m) => { let n = 0; for (let i = 0; i < 7; i++) if ((days[addDays(m, i)] || {}).protein) n++; return { label: shortDate(m), v: n }; }), { max: 7, fmt: (v) => v + "/7", target: 5 });
+    $("chart-plan").innerHTML = barChart(weeksBack.map((m) => { let ok = 0, all = 0;
+      for (let i = 0; i < 7; i++) { const iso = addDays(m, i), ms = (days[iso] || {}).meals || {};
+        for (const s of SLOTS) { const l = ms[s]; if (!l || !l.status) continue; all++; if (l.status === "ate" && !l.out && (!l.recipeId || l.recipeId === plannedId(iso, s))) ok++; } }
+      return { label: shortDate(m), v: all ? Math.round(ok / all * 100) : null }; }), { max: 100, fmt: (v) => v + "%", target: 80 });
+  }
+  function renderWeightChart() {
+    const ws = weightsSorted(), box = $("chart-weight");
+    if (ws.length < 2) { box.innerHTML = `<div class="empty">${ws.length ? "One weigh-in logged. Add another" : "Log two or more morning weigh-ins on Today"} and your trend line shows up here.</div>`; return; }
+    const W = 680, H = 250, L = 40, Rr = 14, T = 14, B = 28;
+    const first = ws[0].date, last = ws[ws.length - 1].date;
+    const span = Math.max(7, Math.round((parseIso(last) - parseIso(first)) / 864e5));
+    const x = (iso) => L + ((parseIso(iso) - parseIso(first)) / 864e5) / span * (W - L - Rr);
+    const vals = ws.map((p) => p.w);
+    let lo = Math.floor((Math.min(cfg.goal, ...vals) - 2) / 5) * 5, hi = Math.ceil((Math.max(...vals) + 2) / 5) * 5;
+    const y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
+    const step = (hi - lo) > 30 ? 10 : 5;
+    let grid = "";
+    for (let v = lo; v <= hi; v += step) grid += `<line x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
+    const goal = `<line x1="${L}" x2="${W - Rr}" y1="${y(cfg.goal)}" y2="${y(cfg.goal)}" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W - Rr}" y="${y(cfg.goal) - 6}" text-anchor="end" font-size="11" fill="var(--good)">Goal ${cfg.goal}</text>`;
+    const pts = ws.map((p) => [x(p.date), y(avgEnding(p.date, ws))]);
+    const path = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const area = path + ` L${pts[pts.length - 1][0].toFixed(1)} ${H - B} L${pts[0][0].toFixed(1)} ${H - B} Z`;
+    const dots = ws.map((p) => `<circle cx="${x(p.date).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="2.6" fill="var(--muted)" opacity=".55"><title>${p.date}: ${p.w} lb</title></circle>`).join("");
+    const e = pts[pts.length - 1];
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weight trend">${grid}${goal}<path d="${area}" fill="var(--accent)" opacity=".08"/><path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${dots}<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text x="${L}" y="${H - 8}" font-size="11" fill="var(--muted)">${shortDate(first)}</text><text x="${W - Rr}" y="${H - 8}" text-anchor="end" font-size="11" fill="var(--muted)">${shortDate(last)}</text></svg>`;
+  }
+  function barChart(data, { max, fmt, target, band }) {
+    const W = 520, H = 190, L = 8, Rr = 8, T = 18, B = 26;
+    const n = data.length, slot = (W - L - Rr) / n, bw = Math.min(34, slot * 0.6);
+    const top = Math.max(max || 0, ...data.map((d) => d.v || 0), band ? band[1] * 1.15 : 0) || 1;
+    const y = (v) => T + (1 - v / top) * (H - T - B);
+    let s = `<line x1="${L}" x2="${W - Rr}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/>`;
+    if (band) s += `<rect x="${L}" width="${W - L - Rr}" y="${y(band[1])}" height="${y(band[0]) - y(band[1])}" fill="var(--good)" opacity=".12"/>`;
+    if (target != null) s += `<line x1="${L}" x2="${W - Rr}" y1="${y(target)}" y2="${y(target)}" stroke="var(--good)" stroke-dasharray="4 4"/>`;
+    data.forEach((d, i) => {
+      const cx = L + slot * i + slot / 2;
+      if (d.v != null && d.v > 0) {
+        const over = band && d.v > band[1];
+        s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y(d.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - y(d.v)).toFixed(1)}" rx="3" fill="${over ? "var(--warn)" : "var(--accent)"}"/>`;
+        s += `<text x="${cx.toFixed(1)}" y="${(y(d.v) - 5).toFixed(1)}" text-anchor="middle" font-size="11" fill="var(--ink)">${fmt(d.v)}</text>`;
+      } else if (d.v === 0) s += `<text x="${cx.toFixed(1)}" y="${H - B - 5}" text-anchor="middle" font-size="11" fill="var(--muted)">${fmt(0)}</text>`;
+      else s += `<text x="${cx.toFixed(1)}" y="${H - B - 5}" text-anchor="middle" font-size="11" fill="var(--muted)">–</text>`;
+      if (i % (n > 8 ? 2 : 1) === 0 || i === n - 1) s += `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${esc(d.label)}</text>`;
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+  }
+
+  // =============== Spend ===============
+  function renderSpend() {
+    const t = todayIso(), mon = mondayOf(t);
+    const wk = spentInWeek(mon);
+    $("sp-week").textContent = money(wk);
+    $("sp-week-hint").textContent = wk > settings.budgetHigh ? `Over the $${settings.budgetHigh} cap by ${money(wk - settings.budgetHigh)}` : `Budget $${settings.budgetLow}–${settings.budgetHigh}`;
+    const ym = t.slice(0, 7);
+    const mtrips = trips.filter((x) => x.date.slice(0, 7) === ym);
+    $("sp-month-label").textContent = parseIso(t).toLocaleDateString(undefined, { month: "long" });
+    $("sp-month").textContent = money(mtrips.reduce((a, x) => a + x.amount, 0));
+    $("sp-trips-n").textContent = mtrips.length + (mtrips.length === 1 ? " trip" : " trips");
+    const wb = []; for (let i = 7; i >= 0; i--) wb.push(addDays(mon, -7 * i));
+    const vals = wb.map((m) => spentInWeek(m));
+    const nz = vals.filter((v) => v > 0);
+    $("sp-avg").textContent = nz.length ? money(nz.reduce((a, v) => a + v, 0) / nz.length) : "–";
+    $("chart-spend").innerHTML = trips.length ? barChart(wb.map((m, i) => ({ label: shortDate(m), v: vals[i] })), { fmt: (v) => "$" + Math.round(v), band: [settings.budgetLow, settings.budgetHigh] }) : `<div class="empty">Log your first grocery trip above and weekly totals appear here.</div>`;
+    const sorted = trips.slice().sort((a, b) => b.date.localeCompare(a.date));
+    $("trips").innerHTML = sorted.length ? sorted.slice(0, 60).map((x) => `<div class="trip"><span>${shortDate(x.date)}</span><span>${esc(x.store)}</span><span class="amt">${money2(x.amount)}</span><button class="icon-btn" data-deltrip="${esc(x.id)}" aria-label="Delete trip">×</button></div>`).join("") : `<p class="muted small">No trips logged yet.</p>`;
+  }
+
+  // =============== tabs / routing ===============
+  const TABS = ["today", "week", "groceries", "progress", "spend"];
+  let tab = "today";
+  function showTab(name) {
+    tab = TABS.includes(name) ? name : "today";
+    document.querySelectorAll("[data-view]").forEach((v) => { v.hidden = v.dataset.view !== tab; });
+    document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
+    renderTab();
+  }
+  function renderTab() {
+    if (tab === "today") renderToday(); else if (tab === "week") renderWeek(); else if (tab === "groceries") renderGroceries(); else if (tab === "progress") renderProgress(); else renderSpend();
+  }
+  function renderAll() { renderRail(); renderTab(); if (tab !== "today") renderBudgetCard(); }
+  function go(name) { if (location.hash !== "#" + name) location.hash = name; else showTab(name); }
+  window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+
+  // =============== events ===============
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-goto]"); if (g) { go(g.dataset.goto); return; }
+    const tb = e.target.closest(".tab"); if (tb) { go(tb.dataset.tab); return; }
+  });
+  $("d-prev").onclick = () => { selDate = addDays(selDate, -1); openForm = null; renderToday(); };
+  $("d-next").onclick = () => { if (selDate < todayIso()) { selDate = addDays(selDate, 1); openForm = null; renderToday(); } };
+  $("d-today").onclick = () => { selDate = todayIso(); openForm = null; renderToday(); };
+
+  $("checklist").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const act = b.dataset.act, slot = b.dataset.slot, day = days[selDate] || {};
+    if (act === "weight") { const v = parseFloat($("w-in").value); if (!Number.isFinite(v) || v < 80 || v > 400) { toast("Enter your weight in pounds.", true); return; } saveDay(selDate, { weight: Math.round(v * 10) / 10 }); }
+    else if (act === "noscale") { hideWeight = true; try { localStorage.setItem("hideWeight", "1"); } catch (_) {} renderToday(); toast("Weigh-in hidden until you have a scale."); }
+    else if (act === "showscale") { hideWeight = false; try { localStorage.removeItem("hideWeight"); } catch (_) {} renderToday(); }
+    else if (act === "nums") { const num = (id) => { const v = parseInt($(id).value); return Number.isFinite(v) ? v : null; }; const patch = {};
+      [["pullups", "n-pull"], ["pushups", "n-push"], ["amrap", "n-amrap"]].forEach(([k, id]) => { const v = num(id); if (v != null) patch[k] = v; });
+      if (!Object.keys(patch).length) { toast("Enter at least one number.", true); return; } saveDay(selDate, patch); }
+    else if (act === "ate") setMeal(slot, { status: "ate", recipeId: plannedId(selDate, slot) });
+    else if (act === "skip") setMeal(slot, { status: "skipped" });
+    else if (act === "undo") setMeal(slot, null);
+    else if (act === "swap") { openForm = { slot }; renderToday(); const s = $("swap-sel"); if (s) s.focus(); }
+    else if (act === "swap-cancel") { openForm = null; renderToday(); }
+    else if (act === "swap-save") {
+      const v = $("swap-sel").value;
+      if (v === "__out") { const k = parseFloat($("out-k").value), p = parseFloat($("out-p").value);
+        if (!Number.isFinite(k)) { toast("Add a rough calorie guess.", true); return; }
+        setMeal(slot, { status: "ate", out: { kcal: Math.round(k), protein: Number.isFinite(p) ? Math.round(p) : 0 } }); }
+      else setMeal(slot, { status: "ate", recipeId: v });
+    }
+    else if (act === "w-done") saveDay(selDate, { session: $("w-sel").value, workoutDone: true });
+    else if (act === "w-miss") saveDay(selDate, { session: "Missed", workoutDone: false });
+    else if (act === "w-undo") saveDay(selDate, { session: "", workoutDone: false });
+    else if (act === "steps") saveDay(selDate, { steps: !day.steps });
+  });
+
+  // Week grid
+  $("wgrid").addEventListener("click", (e) => {
+    const cell = e.target.closest(".cell"); if (!cell) return;
+    if (e.target.closest("[data-clear]")) { assignCell(cell.dataset.dk, cell.dataset.slot, null); return; }
+    const same = selCell && selCell.dk === cell.dataset.dk && selCell.slot === cell.dataset.slot;
+    selCell = same ? null : { dk: cell.dataset.dk, slot: cell.dataset.slot };
+    renderWeek();
+  });
+  $("wgrid").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("cell")) e.target.click(); });
+  $("wgrid").addEventListener("dragover", (e) => { const c = e.target.closest(".cell"); if (c) { e.preventDefault(); c.classList.add("drop"); } });
+  $("wgrid").addEventListener("dragleave", (e) => { const c = e.target.closest(".cell"); if (c) c.classList.remove("drop"); });
+  $("wgrid").addEventListener("drop", (e) => { const c = e.target.closest(".cell"); if (!c) return; e.preventDefault(); const rid = e.dataTransfer.getData("text/plain"); if (R(rid)) assignCell(c.dataset.dk, c.dataset.slot, rid); });
+  $("shelf").addEventListener("dragstart", (e) => { const c = e.target.closest(".rcard"); if (c) e.dataTransfer.setData("text/plain", c.dataset.rid); });
+  $("shelf").addEventListener("click", (e) => {
+    const ed = e.target.closest("[data-edit]"); if (ed) { openRecipeEditor(ed.dataset.edit); return; }
+    const c = e.target.closest(".rcard"); if (!c) return;
+    if (!selCell) { toast("Click a day's cell first, then the recipe."); return; }
+    const s = selCell; selCell = null; assignCell(s.dk, s.slot, c.dataset.rid);
+  });
+  $("shelf").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("rcard")) e.target.click(); });
+  $("filters").addEventListener("click", (e) => { const b = e.target.closest("[data-filter]"); if (!b) return; shelfFilter = b.dataset.filter; selCell = null; renderWeek(); });
+  $("w-prev").onclick = () => { weekMon = addDays(weekMon, -7); selCell = null; renderWeek(); };
+  $("w-next").onclick = () => { weekMon = addDays(weekMon, 7); selCell = null; renderWeek(); };
+  $("w-fill").onclick = fillWeek;
+  $("w-clear").onclick = () => {
+    const b = $("w-clear");
+    if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Tap again to clear"; setTimeout(() => { b.dataset.confirm = ""; b.textContent = "Clear week"; }, 3000); return; }
+    b.dataset.confirm = ""; b.textContent = "Clear week"; saveWeek(weekMon, { days: {}, starter: false }).then(() => toast("Week cleared"));
+  };
+  $("r-new").onclick = () => openRecipeEditor(null);
+
+  // Groceries
+  $("runs").addEventListener("change", (e) => {
+    const k = e.target.dataset.check; if (!k) return;
+    const [mon, L] = curList(); L.checked = L.checked || {};
+    if (e.target.checked) L.checked[k] = true; else delete L.checked[k];
+    saveList(mon, L);
+  });
+  $("runs").addEventListener("click", (e) => {
+    const h = e.target.closest("[data-have]");
+    if (h) { e.preventDefault(); const [mon, L] = curList(); L.have = L.have || {}; const it = groceryModel(mon).items.find((i) => i.key === h.dataset.have); L.have[h.dataset.have] = !(it && it.have); saveList(mon, L); return; }
+    const r = e.target.closest("[data-rmextra]");
+    if (r) { e.preventDefault(); const [mon, L] = curList(); L.extras = (L.extras || []).filter((x) => x.id !== r.dataset.rmextra); saveList(mon, L); }
+  });
+  function segBind(id, set) { $(id).addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; $(id).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); set(b.dataset.v); }); }
+  segBind("g-store", (v) => { gStore = v; });
+  segBind("sp-store", (v) => { spStore = v; });
+  function addExtra() {
+    const name = $("g-add").value.trim(); if (!name) return;
+    const [mon, L] = curList(); L.extras = L.extras || [];
+    L.extras.push({ id: Date.now().toString(36), name, store: gStore }); $("g-add").value = ""; saveList(mon, L); toast("Added ✓");
+  }
+  $("g-add-btn").onclick = addExtra;
+  $("g-add").addEventListener("keydown", (e) => { if (e.key === "Enter") addExtra(); });
+  $("g-reset").onclick = () => { const [mon, L] = curList(); L.checked = {}; saveList(mon, L); };
+  $("g-copy").onclick = () => {
+    const mon = mondayOf(todayIso()), g = groceryModel(mon), checked = (lists[mon] || {}).checked || {};
+    const lines = [];
+    for (const [store, title] of [["Costco", "COSTCO"], ["Regular", "REGULAR STORE"]]) {
+      const l = g.items.filter((i) => !i.have && !checked[i.key] && (store === "Costco" ? i.store === "Costco" : i.store !== "Costco"));
+      if (!l.length) continue; lines.push(title); l.forEach((i) => lines.push("- " + (qtyText(i) ? qtyText(i) + " " : "") + i.name)); lines.push("");
+    }
+    const text = lines.join("\n").trim() || "Nothing left to buy.";
+    const fb = () => { const ta = $("g-copy-fallback"); ta.hidden = false; ta.value = text; ta.focus(); ta.select(); toast("Select all and copy the text below."); };
+    try { navigator.clipboard.writeText(text).then(() => toast("List copied ✓"), fb); } catch (_) { fb(); }
+  };
+
+  // Spend
+  $("sp-date").value = todayIso();
+  $("sp-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const amt = parseFloat($("sp-amt").value), date = $("sp-date").value || todayIso();
+    if (!Number.isFinite(amt) || amt <= 0) { toast("Enter the receipt total.", true); return; }
+    const ok = await write(() => db.collection("trips").add({ date, store: spStore, amount: Math.round(amt * 100) / 100 }), "Trip added ✓");
+    if (ok) $("sp-amt").value = "";
+  });
+  $("trips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-deltrip]"); if (!b) return;
+    if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "?"; b.title = "Tap again to delete"; setTimeout(() => { b.dataset.confirm = ""; b.textContent = "×"; }, 3000); return; }
+    write(() => db.doc("trips/" + b.dataset.deltrip).delete(), "Trip deleted");
+  });
+
+  // Keyboard
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (["input", "select", "textarea"].includes(tag) || !$("overlay").hidden) { if (e.key === "Escape" && !$("overlay").hidden) closeOverlay(); return; }
+    if (/^[1-5]$/.test(e.key)) { go(TABS[Number(e.key) - 1]); return; }
+    if (tab === "today" && (e.key === "j" || e.key === "k")) {
+      const rows = [...document.querySelectorAll("#checklist .trow")]; if (!rows.length) return;
+      const cur = rows.indexOf(document.activeElement.closest ? document.activeElement.closest(".trow") : null);
+      rowFocus = cur < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, cur + (e.key === "j" ? 1 : -1)));
+      rows[rowFocus].focus(); e.preventDefault();
+    }
+    if (tab === "today" && e.key === "Enter" && e.target.classList && e.target.classList.contains("trow")) {
+      const b = e.target.querySelector(".act-main"); if (b) { b.click(); e.preventDefault(); }
+    }
+  });
+
+  // =============== Recipe editor ===============
+  function closeOverlay() { $("overlay").hidden = true; $("overlay").innerHTML = ""; }
+  function openRecipeEditor(id) {
+    const r = id ? R(id) : { name: "", type: "dinner", method: "slow", servings: 6, kcal: 500, protein: 45, portionGrams: 400, handPortions: "", ingredients: [], steps: [] };
+    const ingText = (r.ingredients || []).map((i) => `${i.qty} ${i.unit} | ${i.name} | ${i.aisle || "Other"} | ${i.store || "Regular"} | ${i.cost ?? ""}${i.staple ? " | staple" : ""}`).join("\n");
+    $("overlay").innerHTML = `<div class="panel" role="dialog" aria-modal="true" aria-labelledby="re-title">
+      <div class="view-head"><h2 id="re-title">${id ? "Edit recipe" : "New recipe"}</h2><button class="icon-btn" data-close="1" aria-label="Close">×</button></div>
+      <div class="fgrid">
+        <div class="f w4"><label class="label" for="re-name">Name</label><input id="re-name" type="text" maxlength="60" value="${esc(r.name)}"></div>
+        <div class="f"><label class="label" for="re-type">Meal</label><select id="re-type">${["dinner", "breakfast", "snack"].map((t) => `<option${r.type === t ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+        <div class="f"><label class="label" for="re-method">Method</label><select id="re-method"><option value="slow"${r.method === "slow" ? " selected" : ""}>Slow cooker</option><option value="quick"${r.method === "quick" ? " selected" : ""}>Quick</option><option value="none"${r.method === "none" ? " selected" : ""}>No cooking</option></select></div>
+        <div class="f"><label class="label" for="re-serv">Servings</label><input id="re-serv" type="number" min="1" max="20" value="${r.servings}"></div>
+        <div class="f"><label class="label" for="re-grams">Serving ≈ g</label><input id="re-grams" type="number" min="0" max="2000" value="${r.portionGrams || ""}"></div>
+        <div class="f"><label class="label" for="re-kcal">kcal / serving</label><input id="re-kcal" type="number" min="0" max="3000" value="${r.kcal}"></div>
+        <div class="f"><label class="label" for="re-prot">Protein g</label><input id="re-prot" type="number" min="0" max="300" value="${r.protein}"></div>
+        <div class="f w2"><label class="label" for="re-hand">Hand portions</label><input id="re-hand" type="text" maxlength="90" value="${esc(r.handPortions || "")}" placeholder="2 palms chicken · 1 fist rice"></div>
+        <div class="f w4"><label class="label" for="re-ing">Ingredients for the whole batch, one per line: qty unit | name | aisle | Costco or Regular | cost</label>
+          <textarea id="re-ing" rows="7" placeholder="3 lb | Chicken breast | Meat & seafood | Costco | 10.50">${esc(ingText)}</textarea>
+          <span class="muted small">Aisles: ${AISLES.join(", ")}. Add "| staple" for things you usually have, like spices or oil.</span></div>
+        <div class="f w4"><label class="label" for="re-steps">Steps, one per line</label><textarea id="re-steps" rows="4">${esc((r.steps || []).join("\n"))}</textarea></div>
+      </div>
+      <div class="view-head"><span>${id ? `<button class="btn quiet" id="re-del">Delete recipe</button>` : ""}</span><span style="display:flex;gap:8px"><button class="btn" data-close="1">Cancel</button><button class="btn primary" id="re-save">Save recipe</button></span></div>
+    </div>`;
+    $("overlay").hidden = false; $("re-name").focus();
+    $("overlay").onclick = (e) => { if (e.target === $("overlay") || e.target.closest("[data-close]")) closeOverlay(); };
+    $("re-save").onclick = async () => {
+      const name = $("re-name").value.trim(); if (!name) { toast("Give the recipe a name.", true); return; }
+      const ingredients = $("re-ing").value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+        const p = l.split("|").map((x) => x.trim());
+        const m = (p[0] || "").match(/^([\d.\/]+)\s*(.*)$/);
+        let qty = 1, unit = p[0] || "";
+        if (m) { qty = m[1].includes("/") ? m[1].split("/").reduce((a, b) => Number(a) / Number(b)) : Number(m[1]); unit = m[2]; }
+        const o = { qty: Number.isFinite(qty) ? qty : 1, unit, name: p[1] || unit, aisle: AISLES.includes(p[2]) ? p[2] : "Other", store: /costco/i.test(p[3] || "") ? "Costco" : "Regular", cost: Number(p[4]) || 0 };
+        if (/staple/i.test(p[5] || "")) o.staple = true;
+        return o;
+      });
+      const rid = id || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + "-" + Date.now().toString(36).slice(-4);
+      const doc = { id: rid, name, type: $("re-type").value, method: $("re-method").value, servings: Math.max(1, parseInt($("re-serv").value) || 1),
+        kcal: parseInt($("re-kcal").value) || 0, protein: parseInt($("re-prot").value) || 0, portionGrams: parseInt($("re-grams").value) || 0,
+        handPortions: $("re-hand").value.trim(), ingredients, steps: $("re-steps").value.split("\n").map((s) => s.trim()).filter(Boolean), order: id ? (R(id).order ?? 50) : 50, estimate: true };
+      const ok = await write(() => db.doc("recipes/" + rid).set(doc), "Recipe saved ✓");
+      if (ok) closeOverlay();
+    };
+    const del = $("re-del");
+    if (del) del.onclick = async () => {
+      if (del.dataset.confirm !== "1") { del.dataset.confirm = "1"; del.textContent = "Tap again to delete"; return; }
+      const ok = await write(() => db.doc("recipes/" + id).delete(), "Recipe deleted"); if (ok) closeOverlay();
+    };
+  }
+
+  // =============== boot ===============
+  function showConn(msg, err) { const c = $("conn"); c.hidden = !msg; c.textContent = msg || ""; c.classList.toggle("err", !!err); }
+  showTab(location.hash.slice(1) || "today");
+
+  async function connect() {
+    try { db = window.claude ? await window.claude.use("db") : null; } catch (_) { db = null; }
+    if (!db) { showConn("Sign in to claude.ai to load and save your plan.", true); return; }
+    try { const user = await window.claude.use("user"); const cw = user ? await user.can("data.write") : null; if (cw === false) { canWrite = false; showConn("View only: you can see the plan but not change it."); } } catch (_) {}
+    const timer = setTimeout(() => { if (!loaded.days) showConn("Still loading your data…", true); }, 10000);
+    const fail = () => { clearTimeout(timer); showConn("Couldn't load your data. Reopen the page to try again.", true); };
+    db.doc("config/goal").onSnapshot((s) => { const d = s.exists ? s.data() : null; if (d) cfg = { start: Number(d.start) || 190, goal: Number(d.goal) || 160 }; renderAll(); }, () => {});
+    db.doc("config/settings").onSnapshot((s) => { const d = s.exists ? s.data() : null; if (d) settings = Object.assign(settings, d); renderAll(); }, () => {});
+    db.collection("days").limit(1000).onSnapshot((snap) => {
+      clearTimeout(timer); if (canWrite) showConn("");
+      const n = {}; snap.docs.forEach((d) => { const v = d.data(); if (v) n[d.id] = v; }); days = n; loaded.days = true; renderAll();
+    }, fail);
+    db.collection("recipes").limit(500).onSnapshot((snap) => { const n = {}; snap.docs.forEach((d) => { const v = d.data(); if (v) n[d.id] = Object.assign({ id: d.id }, v); }); recipes = n; loaded.recipes = true; renderAll(); }, fail);
+    db.collection("weeks").limit(500).onSnapshot((snap) => { const n = {}; snap.docs.forEach((d) => { const v = d.data(); if (v) n[d.id] = v; }); weeks = n; loaded.weeks = true; renderAll(); }, fail);
+    db.collection("lists").limit(500).onSnapshot((snap) => { const n = {}; snap.docs.forEach((d) => { const v = d.data(); if (v) n[d.id] = v; }); lists = n; renderAll(); }, fail);
+    db.collection("trips").limit(1000).onSnapshot((snap) => { trips = snap.docs.map((d) => Object.assign({ id: d.id }, d.data() || {})).filter((x) => x.date && Number.isFinite(Number(x.amount))).map((x) => Object.assign(x, { amount: Number(x.amount) })); renderAll(); }, fail);
+  }
+  connect();
+})();
+</script>
