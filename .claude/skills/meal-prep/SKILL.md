@@ -17,7 +17,8 @@ Ask only for what you don't already know from the conversation, all in one short
 If he just says "plan the week", assume he's in town Sunday through Friday, the store is WinCo, and he has nothing on hand, and say those assumptions in one line.
 
 ## 2. Plan dinners
-- **2 servings each:** dinner for him and his girlfriend at 8pm. Make extra so leftovers become the next day's lunch.
+- **2 servings each:** dinner for him and Maddie at 8pm. Make extra so leftovers become the next day's lunch.
+- **No peppers in shared dishes** (see `profile.md`). Offer heat on the side for Brian.
 - **Use on-hand protein first,** and only buy protein to fill the gaps.
 - **A different cuisine each night.** Lean on his favorites (Korean, Thai, Mexican, shawarma, steak with bold sauces). Nothing bland; every dinner has an acid, some heat and a crunch or fresh element.
 - **About half the plate vegetables.** Use frozen vegetables to avoid waste.

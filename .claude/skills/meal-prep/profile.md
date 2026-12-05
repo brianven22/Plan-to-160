@@ -7,7 +7,10 @@
 - Portions in hand sizes, with grams when it helps (he has a kitchen scale): protein 2 palms, carbs 1 fist, fats 1 thumb, vegetables 2+ fists.
 
 ## Household and schedule
-- Cooks dinner for himself and his girlfriend, a nurse on 7a–7p shifts, served at 8pm.
+- Cooks dinner for himself and his girlfriend **Maddie**, a nurse on 7a–7p shifts, served at 8pm.
+- **Maddie dislikes peppers:** no bell peppers or chilies in shared dishes. Add heat at the table for Brian only (chili crisp, sriracha, sliced serrano).
+- **Pepper swaps:** zucchini, red onion, mushrooms, snap peas, carrots, broccoli, cabbage, cherry tomatoes.
+- Chili-based spice blends (Cajun, chili powder, fajita, paprika) and gochujang need Maddie's OK. Fallbacks: cumin, garlic, oregano, lemon, black pepper; soy-ginger-honey-garlic for Korean-style dishes.
 - Works from home.
 - Travels often for stretches of 1–2 weeks. Plan and buy only for the days he's in town, and use up perishables before he leaves.
 - Goes to the gym in the late afternoon, so weeknight dinners should be quick (under 30 min) or slow-cooker.
