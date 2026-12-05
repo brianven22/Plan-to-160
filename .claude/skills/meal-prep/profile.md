@@ -8,9 +8,9 @@
 
 ## Household and schedule
 - Cooks dinner for himself and his girlfriend **Maddie**, a nurse on 7a–7p shifts, served at 8pm.
-- **Maddie dislikes peppers:** no bell peppers or chilies in shared dishes. Add heat at the table for Brian only (chili crisp, sriracha, sliced serrano).
+- **Maddie isn't a fan of peppers:** they're not banned, but don't overuse them. At most 1–2 dinners a week with peppers, in small amounts and never the main vegetable. Keep most heat on the side for Brian (chili crisp, sriracha, sliced serrano).
 - **Pepper swaps:** zucchini, red onion, mushrooms, snap peas, carrots, broccoli, cabbage, cherry tomatoes.
-- **Maddie is okay with gochujang and chili-based spices** (Cajun, chili powder, fajita seasoning, paprika). Only whole or fresh peppers are out.
+- **Maddie is okay with gochujang and chili-based spices** (Cajun, chili powder, fajita seasoning, paprika), in moderation.
 - Works from home.
 - Travels often for stretches of 1–2 weeks. Plan and buy only for the days he's in town, and use up perishables before he leaves.
 - Goes to the gym in the late afternoon, so weeknight dinners should be quick (under 30 min) or slow-cooker.
