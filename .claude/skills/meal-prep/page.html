@@ -25,7 +25,7 @@ h3{font-size:17px;font-weight:700}
 .stat span{font-size:13px;color:var(--muted)}
 .field{background:var(--herb);color:#fff}
 .field .sub{color:color-mix(in srgb,#fff 80%,var(--herb))}
-.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:20px}
+.strip{display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));gap:12px;margin-top:20px}
 .night{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:12px 6px;border-radius:14px}
 .night.today{background:color-mix(in srgb,#fff 16%,var(--herb))}
 .night svg{width:100%;max-width:120px;aspect-ratio:1}
@@ -94,7 +94,7 @@ ol,ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6p
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const HUE={"Steakhouse":"#8c3b2a","Korean":"#d9482b","Thai":"#2f9e6a","Japanese-style":"#e98a3a","Middle Eastern":"#c9a227","Mediterranean":"#3f7fbf","Tex-Mex":"#b8303a"};
+const HUE={"Asian fusion":"#a0522d","Steakhouse":"#8c3b2a","Korean":"#d9482b","Thai":"#2f9e6a","Japanese-style":"#e98a3a","Middle Eastern":"#c9a227","Mediterranean":"#3f7fbf","Tex-Mex":"#b8303a"};
 const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const KEY="mealprep-checked";
 let checked={};
@@ -120,9 +120,10 @@ function render(p){
   $("sub").textContent=(start?"Week of "+start.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" · ":"")+(p.store||"")+(p.updated?" · updated "+p.updated:"");
   const t=p.targets||{};
   $("stats").innerHTML=[[t.kcal?Number(t.kcal).toLocaleString():"–","kcal a day"],[t.protein?t.protein+" g":"–","protein a day"],[t.budgetLow?"$"+t.budgetLow+"–"+t.budgetHigh:"–","weekly budget"]].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
-  const today=DAYS[new Date().getDay()];
-  $("strip").innerHTML=(p.dinners||[]).map((d,i)=>`<div class="night${d.day===today?" today":""}">
-      <span class="dname">${esc(d.day)}</span>${plate(HUE[d.cuisine]||"#d9482b",i)}
+  const now=new Date(),today=DAYS[now.getDay()],todayIso=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  $("strip").style.setProperty("--n",Math.max(1,(p.dinners||[]).length));
+  $("strip").innerHTML=(p.dinners||[]).map((d,i)=>`<div class="night${(d.date?d.date===todayIso:d.day===today)?" today":""}">
+      <span class="dname">${esc(d.day)}${d.date?" "+esc(Number(d.date.slice(8))):""}</span>${plate(HUE[d.cuisine]||"#d9482b",i)}
       <span class="meal">${esc(d.name)}</span><span class="cui">${esc(d.cuisine)} · ${esc(d.uses)}</span>
       ${d.kcal?`<span class="mac">≈ ${esc(d.kcal)} kcal · ${esc(d.protein)} g</span>`:""}</div>`).join("");
   $("week2").textContent=p.week2Note||"";

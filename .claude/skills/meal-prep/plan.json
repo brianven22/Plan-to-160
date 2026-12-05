@@ -13,13 +13,24 @@
   "priority": "Health first, then flavor: chicken breast as the main protein, salmon twice a week, lean sirloin, half the plate vegetables.",
   "dinners": [
     {
+      "day": "Sat",
+      "name": "Honey-garlic salmon, rice and roasted broccoli",
+      "cuisine": "Asian fusion",
+      "uses": "salmon",
+      "extra": "soy-honey-gochujang glaze, cucumber salad, chili crisp on the side",
+      "kcal": 600,
+      "protein": 42,
+      "date": "2026-12-05"
+    },
+    {
       "day": "Sun",
       "name": "Sirloin, smashed potatoes and green beans",
       "cuisine": "Steakhouse",
       "uses": "sirloin",
       "extra": "lime-cilantro sauce, serrano on the side for Brian",
       "kcal": 620,
-      "protein": 50
+      "protein": 50,
+      "date": "2026-12-06"
     },
     {
       "day": "Mon",
@@ -28,7 +39,8 @@
       "uses": "chicken breast",
       "extra": "gochujang, rice, cucumber salad, broccoli, a little red bell pepper",
       "kcal": 560,
-      "protein": 50
+      "protein": 50,
+      "date": "2026-12-07"
     },
     {
       "day": "Tue",
@@ -37,7 +49,8 @@
       "uses": "chicken breast",
       "extra": "mushrooms, zucchini, carrots, snap peas, spinach, lime",
       "kcal": 450,
-      "protein": 42
+      "protein": 42,
+      "date": "2026-12-08"
     },
     {
       "day": "Wed",
@@ -46,7 +59,8 @@
       "uses": "salmon",
       "extra": "sriracha-yogurt sauce, cucumber, broccoli",
       "kcal": 620,
-      "protein": 45
+      "protein": 45,
+      "date": "2026-12-09"
     },
     {
       "day": "Thu",
@@ -55,7 +69,8 @@
       "uses": "chicken breast",
       "extra": "roasted cauliflower, cucumber-tomato salad, yogurt-garlic sauce",
       "kcal": 560,
-      "protein": 52
+      "protein": 52,
+      "date": "2026-12-10"
     },
     {
       "day": "Fri",
@@ -64,7 +79,8 @@
       "uses": "chicken breast",
       "extra": "garlic, parmesan, lemon",
       "kcal": 560,
-      "protein": 48
+      "protein": 48,
+      "date": "2026-12-11"
     },
     {
       "day": "Sat",
@@ -73,7 +89,8 @@
       "uses": "sirloin",
       "extra": "1 bell pepper with zucchini, red onion and mushrooms, tortillas, pico, lime",
       "kcal": 600,
-      "protein": 46
+      "protein": 46,
+      "date": "2026-12-12"
     }
   ],
   "week2Note": "Week 2 repeats these dinners using the pre-marinated freezer packs (swap Tuesday's soup for a second salmon night), or ask for a new menu next Sunday. Peppers stay at 1–2 dinners a week, small amounts.",
