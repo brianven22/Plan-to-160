@@ -26,7 +26,7 @@
       "name": "Korean chicken bowls",
       "cuisine": "Korean",
       "uses": "chicken breast",
-      "extra": "gochujang, rice, cucumber salad, broccoli",
+      "extra": "gochujang, rice, cucumber salad, broccoli, a little red bell pepper",
       "kcal": 560,
       "protein": 50
     },
@@ -71,14 +71,14 @@
       "name": "Steak fajitas",
       "cuisine": "Tex-Mex",
       "uses": "sirloin",
-      "extra": "zucchini, red onion, mushrooms, tortillas, pico, lime",
+      "extra": "1 bell pepper with zucchini, red onion and mushrooms, tortillas, pico, lime",
       "kcal": 600,
       "protein": 46
     }
   ],
-  "week2Note": "Week 2 repeats these dinners using the pre-marinated freezer packs (swap Tuesday's soup for a second salmon night), or ask for a new menu next Sunday.",
+  "week2Note": "Week 2 repeats these dinners using the pre-marinated freezer packs (swap Tuesday's soup for a second salmon night), or ask for a new menu next Sunday. Peppers stay at 1–2 dinners a week, small amounts.",
   "daily": {
-    "breakfast": "Egg muffins (Sun–Wed), breakfast tacos (Thu–Sat), Greek yogurt bowl on alternate days (no peppers)",
+    "breakfast": "Egg muffins (Sun–Wed), breakfast tacos (Thu–Sat), Greek yogurt bowl on alternate days",
     "lunch": "Leftovers, plus Cajun sheet-pan chicken breast",
     "snack": "Greek yogurt, a Fairlife shake, or 2 hard-boiled eggs",
     "estimate": "About 1,950 kcal and 170 g protein a day"
@@ -137,6 +137,7 @@
         "Pico de gallo",
         "Milk, half gallon",
         "Parmesan, small wedge",
+        "Red bell peppers, 2 (Mon bowls and Sat fajitas)",
         "Zucchini, 3",
         "Snap peas, 8 oz",
         "Mushrooms, 8 oz (second pack)",
