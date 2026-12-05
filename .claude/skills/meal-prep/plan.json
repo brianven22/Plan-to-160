@@ -108,8 +108,8 @@
     },
     {
       "item": "Salmon (frozen bag)",
-      "qty": "about 3–4 lb",
-      "note": "2 nights a week"
+      "qty": "about 4 lb",
+      "note": "Tonight, Wednesday, plus week 2"
     },
     {
       "item": "Top sirloin",
@@ -128,25 +128,25 @@
       "items": [
         "Plain Greek yogurt, large tub",
         "Fairlife shakes, 1 case (optional)",
-        "Frozen broccoli, large bag",
+        "Frozen broccoli, 2 large bags",
         "Frozen cauliflower, 1 bag",
         "Frozen berries, 1 bag",
         "Spinach, large tub",
         "Coffee beans",
-        "Jasmine rice (only if you're out)"
+        "Jasmine rice (check you have about 6 cups dry)"
       ]
     },
     {
       "group": "Regular store",
       "items": [
-        "Cucumbers, 3",
+        "Cucumbers, 4",
         "Tomatoes, 3",
         "Onions, 3",
         "Garlic, 1 head",
         "Ginger, 1 piece",
         "Mushrooms, 8 oz",
         "Green beans, 1 lb",
-        "Limes, 4",
+        "Limes, 5",
         "Lemons, 2",
         "Cilantro, 1 bunch",
         "Green onions, 1 bunch",
@@ -159,11 +159,12 @@
         "Snap peas, 8 oz",
         "Mushrooms, 8 oz (second pack)",
         "Cherry tomatoes, 1 pint",
-        "Serrano, 1 (Brian's plate only, optional)"
+        "Serrano, 1 (Brian's plate only, optional)",
+        "Honey (only if you're out)"
       ]
     }
   ],
-  "cost": "Protein about $120–150 for 2 weeks (about $60–75 a week). With produce, about $110–130 a week, under the $150–200 budget.",
+  "cost": "Protein about $130–160 for 2 weeks (about $65–80 a week). With produce, about $115–135 a week, under the $150–200 budget.",
   "freezing": [
     "Keep in the fridge: Sunday's sirloin and Monday's chicken.",
     "Portion the rest into 1-dinner packs (1 lb steak, 1.5 lb chicken), pressed flat with the air out.",
