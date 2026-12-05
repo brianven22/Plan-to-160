@@ -1,0 +1,57 @@
+{
+  "title": "Meal Plan",
+  "weekStart": "2026-12-06",
+  "weeks": 2,
+  "updated": "2026-12-05",
+  "store": "Costco + a small regular-store trip",
+  "targets": { "kcal": 2000, "protein": 170, "budgetLow": 150, "budgetHigh": 200 },
+  "priority": "Health first, then flavor: chicken breast as the main protein, salmon twice a week, lean sirloin, half the plate vegetables.",
+  "dinners": [
+    { "day": "Sun", "name": "Sirloin, smashed potatoes and green beans", "cuisine": "Steakhouse", "uses": "sirloin", "extra": "lime-serrano-cilantro sauce", "kcal": 620, "protein": 50 },
+    { "day": "Mon", "name": "Korean chicken bowls", "cuisine": "Korean", "uses": "chicken breast", "extra": "gochujang, rice, cucumber salad, broccoli", "kcal": 560, "protein": 50 },
+    { "day": "Tue", "name": "Thai coconut chicken soup", "cuisine": "Thai", "uses": "chicken breast", "extra": "mushrooms, peppers, spinach, lime", "kcal": 450, "protein": 42 },
+    { "day": "Wed", "name": "Crispy salmon rice bowls", "cuisine": "Japanese-style", "uses": "salmon", "extra": "sriracha-yogurt sauce, cucumber, broccoli", "kcal": 620, "protein": 45 },
+    { "day": "Thu", "name": "Chicken shawarma bowls", "cuisine": "Middle Eastern", "uses": "chicken breast", "extra": "roasted cauliflower, cucumber-tomato salad, yogurt-garlic sauce", "kcal": 560, "protein": 52 },
+    { "day": "Fri", "name": "Lemon chicken orzo with spinach", "cuisine": "Mediterranean", "uses": "chicken breast", "extra": "garlic, parmesan, lemon", "kcal": 560, "protein": 48 },
+    { "day": "Sat", "name": "Steak fajitas", "cuisine": "Tex-Mex", "uses": "sirloin", "extra": "peppers, onions, tortillas, pico, lime", "kcal": 600, "protein": 46 }
+  ],
+  "week2Note": "Week 2 repeats these dinners using the pre-marinated freezer packs (swap Tuesday's soup for a second salmon night), or ask for a new menu next Sunday.",
+  "daily": {
+    "breakfast": "Egg muffins (Sun–Wed), breakfast tacos (Thu–Sat), Greek yogurt bowl on alternate days",
+    "lunch": "Leftovers, plus Cajun sheet-pan chicken breast",
+    "snack": "Greek yogurt, a Fairlife shake, or 2 hard-boiled eggs",
+    "estimate": "About 1,950 kcal and 170 g protein a day"
+  },
+  "costcoProtein": [
+    { "item": "Chicken breast", "qty": "2 packs, about 12 lb", "note": "Main protein for dinners and lunches" },
+    { "item": "Salmon (frozen bag)", "qty": "about 3–4 lb", "note": "2 nights a week" },
+    { "item": "Top sirloin", "qty": "1 pack, about 4 lb", "note": "1–2 nights a week" },
+    { "item": "Eggs", "qty": "4 dozen", "note": "Breakfasts and snacks" }
+  ],
+  "grocery": [
+    { "group": "Costco", "items": ["Plain Greek yogurt, large tub", "Fairlife shakes, 1 case (optional)", "Frozen broccoli, large bag", "Frozen cauliflower, 1 bag", "Frozen berries, 1 bag", "Spinach, large tub", "Bell peppers, 6-pack", "Coffee beans", "Jasmine rice (only if you're out)"] },
+    { "group": "Regular store", "items": ["Cucumbers, 3", "Tomatoes, 3", "Onions, 3", "Garlic, 1 head", "Ginger, 1 piece", "Mushrooms, 8 oz", "Green beans, 1 lb", "Limes, 4", "Lemons, 2", "Cilantro, 1 bunch", "Serranos, 2", "Green onions, 1 bunch", "Bananas", "Pico de gallo", "Milk, half gallon", "Parmesan, small wedge"] }
+  ],
+  "cost": "Protein about $120–150 for 2 weeks (about $60–75 a week). With produce, about $110–130 a week, under the $150–200 budget.",
+  "freezing": [
+    "Keep in the fridge: Sunday's sirloin and Monday's chicken.",
+    "Portion the rest into 1-dinner packs (1 lb steak, 1.5 lb chicken), pressed flat with the air out.",
+    "Pre-marinate before freezing: 1 pack chicken in gochujang marinade, 1 in shawarma spices, 1 sirloin in fajita seasoning with lime.",
+    "Label each bag with the cut, weight and date. Thaw in the fridge the night before; salmon thaws in cold water in 30–45 minutes."
+  ],
+  "prep": [
+    "Cook rice: 3 cups dry, for Mon, Wed and Thu.",
+    "Sheet-pan chicken breast: 1.5 lb with Cajun seasoning, 425°F for 20–22 minutes. Slice for lunches.",
+    "Egg muffins: 12 eggs with spinach, peppers and onion, 350°F for 20 minutes.",
+    "Chop vegetables: onions, peppers, cucumbers, mushrooms. Trim the green beans.",
+    "Hard-boil 6 eggs for snacks.",
+    "Marinate Monday's chicken in soy sauce, gochujang, brown sugar, rice vinegar and garlic.",
+    "Freeze the extra protein, and move Saturday's steak to the fridge Thursday night."
+  ],
+  "tips": [
+    "Brine or marinate chicken breast at least 30 minutes.",
+    "Pound or slice it thin so it cooks fast and evenly.",
+    "Pull it at 160°F; it rises to 165°F while it rests.",
+    "Use a measured teaspoon of oil, and keep coconut milk to ⅓ can per 2 servings."
+  ]
+}

@@ -1,0 +1,149 @@
+<title>Meal Prep Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday
+   IDEA a fridge-door meal plan: a strip of seven plates, one per night, colored by cuisine
+   PICTURE the week as seven round plates with protein and vegetable wedges, tonight's plate lifted
+   COLOUR white ground, herb green field, chili red accent, lime support
+   TYPE Rubik 800 + Inter
+   LAYOUT title over a full-width plate strip; below, grocery list beside prep and freezing; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1512);--ink:light-dark(#14201a,#e8f0ea);--muted:light-dark(#55645b,#9fb0a5);--line:light-dark(#dde6e0,#26332b);--herb:light-dark(#1f7a4d,#3fbf7f);--herbsoft:light-dark(#e6f3ec,#15261d);--chili:light-dark(#d9482b,#ff7a5c);--lime:light-dark(#b8d63a,#c6e45a);--plate:light-dark(#ffffff,#1a231e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;margin:0;line-height:1.05;letter-spacing:-.02em}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+h2{font-size:24px;font-weight:700}
+h3{font-size:17px;font-weight:700}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.sub{color:var(--muted);margin:8px 0 0}
+.stats{display:flex;gap:20px;flex-wrap:wrap}
+.stat b{display:block;font:700 28px/1 Rubik,sans-serif;white-space:nowrap}
+.stat span{font-size:13px;color:var(--muted)}
+.field{background:var(--herb);color:#fff}
+.field .sub{color:color-mix(in srgb,#fff 80%,var(--herb))}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:20px}
+.night{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:12px 6px;border-radius:14px}
+.night.today{background:color-mix(in srgb,#fff 16%,var(--herb))}
+.night svg{width:100%;max-width:120px;aspect-ratio:1}
+.dname{font:800 18px/1 Rubik,sans-serif}
+.meal{font-weight:600;font-size:15px;line-height:1.25}
+.cui{font-size:13px;opacity:.85}
+.mac{font-size:13px;white-space:nowrap;opacity:.9}
+.note{margin:16px 0 0;font-size:14px;color:color-mix(in srgb,#fff 85%,var(--herb))}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel+.panel{margin-top:20px}
+.daily{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.daily div{background:var(--herbsoft);border-radius:12px;padding:12px 14px}
+.daily b{display:block;font-size:13px;color:var(--herb)}
+.glist{list-style:none;margin:0;padding:0}
+.glist li label{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;min-height:44px}
+.glist li:first-child label{border-top:0}
+.glist input{width:20px;height:20px;accent-color:var(--herb);flex:none}
+.glist input:checked+span{text-decoration:line-through;color:var(--muted)}
+.prot{width:100%;border-collapse:collapse;font-size:15px}
+.prot td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:top}
+.prot td:nth-child(2){white-space:nowrap;font-weight:600}
+.prot td:nth-child(3){color:var(--muted);font-size:13px}
+ol,ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.pill{display:inline-block;background:var(--chili);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.cost{font-size:14px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--chili);outline-offset:2px}
+.err{padding:20px;border:1px dashed var(--chili);border-radius:12px}
+@media(max-width:900px){.strip{grid-template-columns:repeat(4,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}.daily{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.daily{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="band field"><div class="wrap">
+  <div class="head">
+    <div><h1 id="title">Meal Prep Board</h1><p class="sub" id="sub">Loading your plan…</p></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="strip" id="strip" aria-label="Dinners this week"></div>
+  <p class="note" id="week2"></p>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="daily" id="daily"></div>
+  <div class="cols" style="margin-top:28px">
+    <section>
+      <div class="panel">
+        <div class="row"><h2>Grocery list</h2><button class="btn" id="reset" type="button">Uncheck all</button></div>
+        <p class="cost" id="cost"></p>
+        <h3>Costco protein <span class="pill" id="weeksPill"></span></h3>
+        <div style="overflow-x:auto"><table class="prot"><tbody id="prot"></tbody></table></div>
+        <div id="groups"></div>
+      </div>
+    </section>
+    <section>
+      <div class="panel"><h2>Sunday prep</h2><ol id="prep"></ol></div>
+      <div class="panel"><h2>Freezing plan</h2><ul class="plain" id="freeze"></ul></div>
+      <div class="panel"><h2>Keep it healthy and tasty</h2><p id="priority" style="margin:0"></p><ul class="plain" id="tips"></ul></div>
+    </section>
+  </div>
+  <p class="cost" style="margin-top:24px">Calories, protein and prices are estimates. This page reads plan.json from the meal-prep skill; ask Claude to update the plan and republish.</p>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const HUE={"Steakhouse":"#8c3b2a","Korean":"#d9482b","Thai":"#2f9e6a","Japanese-style":"#e98a3a","Middle Eastern":"#c9a227","Mediterranean":"#3f7fbf","Tex-Mex":"#b8303a"};
+const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const KEY="mealprep-checked";
+let checked={};
+try{checked=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){checked={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(checked))}catch(e){}};
+
+function plate(color,i){
+  // a plate: rim, half vegetables (green), quarter protein (cuisine color), quarter grain
+  const r=46,c=60;
+  const arc=(a0,a1,fill)=>{const p=a=>[c+r*Math.cos(a),c+r*Math.sin(a)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return `<path d="M${c} ${c}L${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${fill}"/>`};
+  const rot=-Math.PI/2+i*0.35;
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">
+    <ellipse cx="62" cy="64" rx="56" ry="56" fill="#000" opacity=".12"/>
+    <circle cx="60" cy="60" r="56" fill="var(--plate)" stroke="color-mix(in srgb,var(--ink) 12%,transparent)"/>
+    ${arc(rot,rot+Math.PI,"#5fae4e")}${arc(rot+Math.PI,rot+1.5*Math.PI,color)}${arc(rot+1.5*Math.PI,rot+2*Math.PI,"#efe3c2")}
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--plate)" stroke-width="2"/></svg>`;
+}
+
+function render(p){
+  document.title=(p.title||"Meal Plan");
+  $("title").textContent=p.title||"Meal Plan";
+  const start=p.weekStart?new Date(p.weekStart+"T12:00:00"):null;
+  $("sub").textContent=(start?"Week of "+start.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" · ":"")+(p.store||"")+(p.updated?" · updated "+p.updated:"");
+  const t=p.targets||{};
+  $("stats").innerHTML=[[t.kcal?Number(t.kcal).toLocaleString():"–","kcal a day"],[t.protein?t.protein+" g":"–","protein a day"],[t.budgetLow?"$"+t.budgetLow+"–"+t.budgetHigh:"–","weekly budget"]].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+  const today=DAYS[new Date().getDay()];
+  $("strip").innerHTML=(p.dinners||[]).map((d,i)=>`<div class="night${d.day===today?" today":""}">
+      <span class="dname">${esc(d.day)}</span>${plate(HUE[d.cuisine]||"#d9482b",i)}
+      <span class="meal">${esc(d.name)}</span><span class="cui">${esc(d.cuisine)} · ${esc(d.uses)}</span>
+      ${d.kcal?`<span class="mac">≈ ${esc(d.kcal)} kcal · ${esc(d.protein)} g</span>`:""}</div>`).join("");
+  $("week2").textContent=p.week2Note||"";
+  const dl=p.daily||{};
+  $("daily").innerHTML=[["Breakfast",dl.breakfast],["Lunch",dl.lunch],["Snack",dl.snack],["Daily total",dl.estimate]].map(([k,v])=>`<div><b>${k}</b>${esc(v||"–")}</div>`).join("");
+  $("cost").textContent=p.cost||"";
+  $("weeksPill").textContent=(p.weeks||1)+(p.weeks>1?" weeks":" week");
+  $("prot").innerHTML=(p.costcoProtein||[]).map(r=>`<tr><td>${esc(r.item)}</td><td>${esc(r.qty)}</td><td>${esc(r.note)}</td></tr>`).join("");
+  $("groups").innerHTML=(p.grocery||[]).map((g,gi)=>`<h3 style="margin-top:12px">${esc(g.group)}</h3><ul class="glist">${(g.items||[]).map((it,ii)=>{const k=gi+":"+it;return `<li><label><input type="checkbox" data-k="${esc(k)}"${checked[k]?" checked":""}><span>${esc(it)}</span></label></li>`}).join("")}</ul>`).join("");
+  $("prep").innerHTML=(p.prep||[]).map(s=>`<li>${esc(s)}</li>`).join("");
+  $("freeze").innerHTML=(p.freezing||[]).map(s=>`<li>${esc(s)}</li>`).join("");
+  $("priority").textContent=p.priority||"";
+  $("tips").innerHTML=(p.tips||[]).map(s=>`<li>${esc(s)}</li>`).join("");
+}
+
+$("groups").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)checked[k]=1;else delete checked[k];save()});
+$("reset").addEventListener("click",()=>{checked={};save();document.querySelectorAll("#groups input").forEach(i=>i.checked=false)});
+
+fetch("plan.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(render).catch(()=>{
+  $("sub").textContent="";
+  $("strip").innerHTML=`<div class="err" style="grid-column:1/-1">Couldn't load plan.json. Ask Claude to republish the meal plan.</div>`;
+});
+}
+</script>

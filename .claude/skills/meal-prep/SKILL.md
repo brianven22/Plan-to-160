@@ -43,7 +43,13 @@ A 60–75 minute checklist: cook rice, a sheet-pan protein for lunches, egg muff
 ## 6. Recipes on request
 When he asks how to make a meal, use the recipe card in `templates.md`: ingredients (mark what he already has), numbered steps, his plate in hand portions and grams, and kcal and protein estimates. Use things already in his pantry (`profile.md`) to add flavor.
 
-## 7. Optional: save to the Cut to 160 app
+## 7. Update the Meal Prep Board
+The board is an artifact page (`page.html`) that reads this skill's `plan.json`. After Brian agrees to a week's plan:
+1. Rewrite `plan.json` with the new week: same keys as now (`weekStart`, `weeks`, `updated`, `store`, `targets`, `priority`, `dinners`, `week2Note`, `daily`, `costcoProtein`, `grocery`, `cost`, `freezing`, `prep`, `tips`). Keep the `cuisine` names, which set each plate's colour.
+2. Keep the repo copy in `/home/user/plan-to-160/.claude/skills/meal-prep/` in sync, then republish with the Artifact tool: `file_path` set to the repo's `page.html`, `files` `{"plan.json": "<repo>/.claude/skills/meal-prep/plan.json"}`, and `url` https://claude.ai/artifact/9cxLiHzqdpHZ1zeHnbUQ4p so the link stays the same.
+3. Commit and push the repo copy.
+
+## 8. Optional: save to the Cut to 160 app
 Only if he asks. Write the plan to the app's database with the ArtifactData tool on https://claude.ai/artifact/Rg5B3fjFq8CBMo2bKLsmDo:
 - `weeks/{mondayISO}` — `{days: {mon: {breakfast, lunch, snack, dinner}, ...}}` using recipe ids from the `recipes` collection (add new recipes there first)
 - `lists/{mondayISO}` — `{checked: {}, have: {...}, extras: [...]}`
