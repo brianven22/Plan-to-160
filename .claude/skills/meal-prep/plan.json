@@ -36,7 +36,7 @@
       "day": "Mon",
       "name": "Korean chicken bowls",
       "cuisine": "Korean",
-      "uses": "chicken breast",
+      "uses": "chicken thighs",
       "extra": "gochujang, rice, cucumber salad, broccoli, a little red bell pepper",
       "kcal": 560,
       "protein": 50,
@@ -46,7 +46,7 @@
       "day": "Tue",
       "name": "Thai coconut chicken soup",
       "cuisine": "Thai",
-      "uses": "chicken breast",
+      "uses": "chicken thighs",
       "extra": "mushrooms, zucchini, carrots, snap peas, spinach, lime",
       "kcal": 450,
       "protein": 42,
@@ -102,43 +102,60 @@
   },
   "costcoProtein": [
     {
-      "item": "Chicken breast",
-      "qty": "2 packs, about 12 lb",
-      "note": "Main protein for dinners and lunches"
-    },
-    {
-      "item": "Salmon (frozen bag)",
-      "qty": "about 4 lb",
+      "item": "Salmon (bought)",
+      "qty": "1 bag",
       "note": "Tonight, Wednesday, plus week 2"
     },
     {
-      "item": "Top sirloin",
-      "qty": "1 pack, about 4 lb",
-      "note": "1–2 nights a week"
+      "item": "Top sirloin (bought)",
+      "qty": "1 pack",
+      "note": "Sun steak, Sat fajitas"
     },
     {
-      "item": "Eggs",
-      "qty": "4 dozen",
+      "item": "Chicken leg/thigh meat (bought)",
+      "qty": "1 pack",
+      "note": "Mon Korean bowls, Tue Thai soup"
+    },
+    {
+      "item": "Rotisserie chicken (bought)",
+      "qty": "1",
+      "note": "Lunches early in the week"
+    },
+    {
+      "item": "Organic eggs (bought)",
+      "qty": "2 cartons",
       "note": "Breakfasts and snacks"
     }
   ],
   "grocery": [
     {
-      "group": "Costco",
+      "group": "Bought at Costco",
       "items": [
-        "Plain Greek yogurt, large tub",
-        "Fairlife shakes, 1 case (optional)",
-        "Frozen broccoli, 2 large bags",
-        "Frozen cauliflower, 1 bag",
-        "Frozen berries, 1 bag",
-        "Spinach, large tub",
-        "Coffee beans",
-        "Jasmine rice (check you have about 6 cups dry)"
+        "Salmon",
+        "Top sirloin",
+        "Chicken leg/thigh meat",
+        "Rotisserie chicken",
+        "Eggs, 2 cartons",
+        "Fairlife chocolate",
+        "KS stir-fry vegetables (frozen)",
+        "Spinach",
+        "Romaine",
+        "Avocados",
+        "Blackberries",
+        "Raspberries",
+        "Grapes",
+        "String cheese",
+        "Sourdough",
+        "Rice bowls"
       ]
     },
     {
-      "group": "Regular store",
+      "group": "Still to buy (regular store)",
       "items": [
+        "Chicken breast, about 3 lb (Thu shawarma, Fri orzo)",
+        "Plain Greek yogurt, large tub",
+        "Coffee beans",
+        "Frozen broccoli, 1 large bag",
         "Cucumbers, 4",
         "Tomatoes, 3",
         "Onions, 3",
@@ -164,7 +181,7 @@
       ]
     }
   ],
-  "cost": "Protein about $130–160 for 2 weeks (about $65–80 a week). With produce, about $115–135 a week, under the $150–200 budget.",
+  "cost": "Costco food about $293 (protein for about 2 weeks plus extras); about $55–70 left at the regular store.",
   "freezing": [
     "Keep in the fridge: Sunday's sirloin and Monday's chicken.",
     "Portion the rest into 1-dinner packs (1 lb steak, 1.5 lb chicken), pressed flat with the air out.",
