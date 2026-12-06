@@ -2,7 +2,7 @@
   "title": "Meal Plan",
   "weekStart": "2026-12-06",
   "weeks": 2,
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "store": "Costco + a small regular-store trip",
   "targets": {
     "kcal": 2000,
@@ -24,21 +24,21 @@
     },
     {
       "day": "Sun",
-      "name": "Sirloin, smashed potatoes and green beans",
-      "cuisine": "Steakhouse",
-      "uses": "sirloin",
-      "extra": "lime-cilantro sauce, serrano on the side for Brian",
-      "kcal": 620,
-      "protein": 50,
-      "date": "2026-12-06"
-    },
-    {
-      "day": "Mon",
       "name": "Korean chicken bowls",
       "cuisine": "Korean",
       "uses": "chicken thighs",
       "extra": "gochujang, rice, cucumber salad, broccoli, a little red bell pepper",
       "kcal": 560,
+      "protein": 50,
+      "date": "2026-12-06"
+    },
+    {
+      "day": "Mon",
+      "name": "Sirloin, smashed potatoes and green beans",
+      "cuisine": "Steakhouse",
+      "uses": "sirloin",
+      "extra": "lime-cilantro sauce, serrano on the side for Brian",
+      "kcal": 620,
       "protein": 50,
       "date": "2026-12-07"
     },
@@ -183,7 +183,7 @@
   ],
   "cost": "Costco food about $293 (protein for about 2 weeks plus extras); about $55–70 left at the regular store.",
   "freezing": [
-    "Keep in the fridge: Sunday's sirloin and Monday's chicken.",
+    "Keep in the fridge: tonight's chicken and Monday's sirloin.",
     "Portion the rest into 1-dinner packs (1 lb steak, 1.5 lb chicken), pressed flat with the air out.",
     "Pre-marinate before freezing: 1 pack chicken in gochujang marinade, 1 in shawarma spices, 1 sirloin in fajita seasoning with lime.",
     "Label each bag with the cut, weight and date. Thaw in the fridge the night before; salmon thaws in cold water in 30–45 minutes."
@@ -194,7 +194,7 @@
     "Egg muffins: 12 eggs with spinach, mushrooms, onion and tomato, 350°F for 20 minutes.",
     "Chop vegetables: onions, zucchini, cucumbers, mushrooms. Trim the green beans.",
     "Hard-boil 6 eggs for snacks.",
-    "Marinate Monday's chicken in soy sauce, gochujang, brown sugar, rice vinegar and garlic.",
+    "Marinate tonight's chicken (30 min is enough) in soy sauce, gochujang, brown sugar, rice vinegar and garlic.",
     "Freeze the extra protein, and move Saturday's steak to the fridge Thursday night."
   ],
   "tips": [
